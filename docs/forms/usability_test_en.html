@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tynys usability test</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Inter", "Segoe UI", Arial, sans-serif; color: #191919; font-size: 10.5pt; line-height: 1.38; margin: 0; background: #fff; }
+.page { page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+h1 { font-size: 15pt; margin: 0 0 2px; }
+h2 { font-size: 11.5pt; margin: 12px 0 4px; }
+.sub { color: #555; margin: 0 0 10px; font-size: 9.5pt; }
+p { margin: 4px 0; }
+ul { margin: 2px 0 4px 18px; padding: 0; }
+li { margin: 1px 0; }
+.box { border: 1px solid #bbb; border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+.sign { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-top: 8px; }
+.line { border-bottom: 1px solid #555; height: 22px; }
+.label { font-size: 8.5pt; color: #555; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0; font-size: 9.5pt; }
+th, td { border: 1px solid #999; padding: 3px 5px; text-align: left; vertical-align: top; }
+th { background: #f0f0f0; }
+td.c, th.c { text-align: center; width: 30px; }
+.small { font-size: 8.5pt; color: #555; }
+.check { display: inline-block; width: 11px; height: 11px; border: 1px solid #333; margin-right: 5px; vertical-align: -1px; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>
+</head>
+<body>
+<section class="page">
+  <h1>Tynys usability test</h1>
+  <p class="sub">Student research project for INFOMATRIX-ASIA 2027. Participant information, consent and questionnaire.</p>
+  <h2>What is Tynys?</h2><p>Tynys is a phone app made by a school student. It records a few coughs, asks some routine questions and suggests whether a person should be tested for tuberculosis. It is a research prototype: it is <b>not a medical device</b> and it does not diagnose anything.</p>
+  <h2>What will you do? (about 15 minutes)</h2><ul><li>Use the app on a phone as if you were seeing a patient. The student gives you a card with an <b>invented</b> patient; please do not enter real health data about yourself or anyone else.</li><li>For the recording, you can cough into the phone yourself or use the built-in sample recording. If you have a cough, fever or feel unwell today, please use the sample recording only.</li><li>Fill in the 10-question questionnaire on the next page and tell us what was difficult.</li></ul>
+  <h2>What do we keep?</h2><ul><li>Your questionnaire answers, how long each step took, and the student's notes about difficulties.</li><li>A participant code instead of your name. Your name appears only on this consent page, which the supervisor keeps separately.</li><li><b>No audio</b> is saved, nothing is sent over the internet, and no medical information about you is collected.</li></ul>
+  <h2>How will the results be used?</h2><p>Only anonymous summaries (for example the average score or a quote without your name) may appear in the project documentation, presentation, video and public code repository.</p>
+  <h2>Your rights</h2><p>Taking part is voluntary. You can stop at any moment without giving a reason. You can ask us to delete your answers until the results are published. Questions: ask the student or the supervisor (contacts below).</p>
+  <div class="box">
+    <h2 style="margin-top:0">Consent</h2>
+    <p><span class='check'></span>I have read this page (or it was read to me) and my questions were answered.</p><p><span class='check'></span>I am 18 years or older, or my parent/guardian signs below.</p><p><span class='check'></span>I agree to take part and to the use of my anonymous answers as described above.</p>
+    <div class="sign"><div><div class="line"></div><div class="label">Participant name</div></div><div><div class="line"></div><div class="label">Signature</div></div><div><div class="line"></div><div class="label">Date</div></div><div><div class="line"></div><div class="label">Participant code (filled by the student)</div></div></div>
+    <div class="sign" style="grid-template-columns:1fr"><div><div class="line"></div><div class="label">Parent/guardian (if under 18): name and signature</div></div></div>
+    <div class="sign"><div><div class="line"></div><div class="label">Student (name, contact)</div></div><div><div class="line"></div><div class="label">Supervisor (name, contact)</div></div></div>
+  </div>
+</section>
+<section class="page">
+  <h1>Observation sheet (filled by the student)</h1>
+  <table><tr><th style='width:45%'>Participant code</th><td></td></tr><tr><th style='width:45%'>Role (feldsher / nurse / doctor / student / other)</th><td></td></tr><tr><th style='width:45%'>Years of work</th><td></td></tr><tr><th style='width:45%'>Phone model</th><td></td></tr><tr><th style='width:45%'>Language of the app</th><td></td></tr></table>
+  <h2>Tasks</h2>
+  <table><tr><th>#</th><th>Task</th><th>Done: yes / with help / no</th><th>Time (s)</th><th>Notes</th></tr><tr><td class='c'>1</td><td>Screen the invented patient: consent, questions, recording, result</td><td></td><td></td><td style='width:28%'></td></tr><tr><td class='c'>2</td><td>Explain the result to the 'patient' in your own words</td><td></td><td></td><td style='width:28%'></td></tr><tr><td class='c'>3</td><td>Find out why the app gave this result</td><td></td><td></td><td style='width:28%'></td></tr><tr><td class='c'>4</td><td>Switch the app to another language</td><td></td><td></td><td style='width:28%'></td></tr><tr><td class='c'>5</td><td>Screen again with mobile data and Wi-Fi switched off</td><td></td><td></td><td style='width:28%'></td></tr></table>
+  <h2>Invented patients (read the card, answer the questions as this person)</h2>
+  <div class="cards"><div class="box"><b>Patient A.</b> Man, 46 years. Weight 58 kg, height 172 cm. Cough for 3–4 weeks. Night sweats: yes. Weight loss: yes. Fever: no. Coughing up blood: no. Chest pain: no. Short of breath: yes. Had TB before: no. Smokes: yes.</div><div class="box"><b>Patient B.</b> Woman, 29 years. Weight 63 kg, height 165 cm. Cough for less than 1 week. Night sweats: no. Weight loss: no. Fever: yes. Coughing up blood: no. Chest pain: no. Short of breath: no. Had TB before: no. Smokes: no.</div></div>
+</section>
+<section class="page">
+  <h1>Questionnaire (System Usability Scale)</h1>
+  <p class="small">Tick one box per line. 1 = strongly disagree, 5 = strongly agree.</p>
+  <table><tr><th class="c">#</th><th></th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th></tr><tr><td class='c'>1</td><td>I think that I would like to use this app frequently.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>2</td><td>I found the app unnecessarily complex.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>3</td><td>I thought the app was easy to use.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>4</td><td>I think that I would need the support of a technical person to be able to use this app.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>5</td><td>I found the various functions in this app were well integrated.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>6</td><td>I thought there was too much inconsistency in this app.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>7</td><td>I would imagine that most people would learn to use this app very quickly.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>8</td><td>I found the app very cumbersome to use.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>9</td><td>I felt very confident using the app.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>10</td><td>I needed to learn a lot of things before I could get going with this app.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr></table>
+  <h2>Three short questions</h2>
+  <p><b>1.</b> What was the most difficult or confusing moment?</p><div class='line'></div><div class='line'></div><p><b>2.</b> Would you use such an app at your workplace? Why or why not?</p><div class='line'></div><div class='line'></div><p><b>3.</b> What one thing should we change first?</p><div class='line'></div><div class='line'></div>
+  <p class="small" style="margin-top:14px">Scoring (student): odd items score − 1, even items 5 − score; sum × 2.5 = SUS (0–100). SUS: J. Brooke, 1996.</p>
+</section>
+</body>
+</html>

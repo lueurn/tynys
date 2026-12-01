@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tynys: documentation</title>
+<link rel="stylesheet" href="style.css">
+<!--
+  Source of docs/Tynys_Documentation.pdf. Build it with:   node scripts/build_docs.mjs
+  * data-r="path/in/results.json" + data-f="auc|ci|pct|pp|int|date"
+      the value is filled from docs/results.json; missing -> "PENDING".
+  * data-show-if / data-hide-if="path": show or hide a block depending on
+      whether that result exists.
+  * <figure data-svg="figures/x.svg"> is replaced by the SVG file itself.
+  * <span class="todo"> marks text the team must fill in before submitting;
+      the build prints a warning while any is left.
+  Results are never typed by hand into this file.
+-->
+</head>
+<body>
+
+<!-- ======================================================= TITLE PAGE -->
+<section class="page title-page">
+  <div class="kicker">INFOMATRIX-ASIA 2027 · AI Solutions</div>
+  <div class="title">Tynys</div>
+  <div class="subtitle">Offline cough-based tuberculosis triage for village health posts</div>
+
+  <div class="hero">
+    <img src="../screenshots/en-3-questions.png" alt="Questions screen">
+    <img src="../screenshots/en-4-recording.png" alt="Recording screen">
+    <img src="../screenshots/en-5-result.png" alt="Result screen">
+  </div>
+
+  <div class="abstract">
+    <h3>Abstract</h3>
+    <p id="abstract">Tuberculosis killed 1.23 million people in 2024, and many cases are found late because
+    village health posts have no X-ray or laboratory. Tynys is a phone app that helps a feldsher decide, in
+    about a minute and without internet, who should travel for a confirmatory TB test. It records five
+    coughs, rejects other sounds with a small neural network, scores each cough with a second network
+    trained on open clinical data from Zambia and Kenya, and combines this score with routine questions in a
+    transparent logistic regression that shows why it decided. The decision threshold targets the WHO
+    minimum of 90&nbsp;% sensitivity. Both networks run on the phone; the browser reproduces our Python
+    reference to within 2·10<sup>−6</sup>. On people never seen in training, cough plus questions reached
+    AUROC <span data-r="variants_per_participant/fusion/auroc" data-f="auc"></span>. Tynys speaks Kazakh,
+    Russian and English, sends no data and is a research prototype, not a medical device.</p>
+  </div>
+
+  <div class="meta">
+    <div><span>Author</span> <span class="todo">Name Surname, grade __</span></div>
+    <div><span>Supervisor</span> <span class="todo">Name Surname</span></div>
+    <div><span>School</span> <span class="todo">School, town</span>, Kyzylorda region, Kazakhstan</div>
+    <div><span>Source code</span> <span class="todo">github.com/&lt;user&gt;/tynys</span></div>
+    <div><span>Video</span> <span class="todo">youtu.be/…</span></div>
+    <div><span>Try the app</span> <span class="todo">&lt;user&gt;.github.io/tynys</span></div>
+  </div>
+  <div class="notice">Version 0.1 · built <span data-r="build/date"></span>. Every accuracy number in this
+  document is inserted by the code from held-out data (<span class="mono">python -m tynys.report</span>);
+  a <span class="pending">PENDING</span> mark means the number has not been measured yet.</div>
+</section>
+
+<!-- ======================================================= 1 PROBLEM -->
+<section class="page">
+  <h2><span class="num">1</span>The problem: who should be tested for TB?</h2>
+  <p class="lead">Tuberculosis can be cured, but only after it is found. In a village, finding it starts
+  with a decision that a health worker makes many times a week: should this coughing patient make the trip
+  to a TB test?</p>
+
+  <div class="stats">
+    <div class="stat"><div class="v">10.7 M</div><div class="k">people fell ill with TB in 2024</div><div class="s">WHO Global TB Report 2025</div></div>
+    <div class="stat"><div class="v">1.23 M</div><div class="k">died of TB in 2024, more than of any other single infection</div><div class="s">WHO 2025</div></div>
+    <div class="stat"><div class="v">≈ 2.4 M</div><div class="k">fell ill but were not diagnosed or not reported</div><div class="s">10.7 M ill − 8.3 M notified</div></div>
+    <div class="stat"><div class="v">33</div><div class="k">new cases per 100,000 people in Kazakhstan in 2024</div><div class="s">Pathogens 2025, 14(6):559</div></div>
+  </div>
+
+  <p>Many villages of Kyzylorda region are served by a <b>feldsher-midwife post (FAP)</b>: one or two health
+  workers, no X-ray machine and no laboratory. A person with a long cough must be sent to the district centre
+  for a chest X-ray or a GeneXpert test. Sending everybody who coughs overloads the test and costs patients
+  time and money; sending too few lets infectious TB spread in the family and the village.</p>
+
+  <figure data-svg="figures/journey.svg"></figure>
+  <figcaption><b>Figure 1.</b> Where Tynys fits. It is a <i>triage</i> step at the health post: it decides who
+  needs the confirmatory test, it does not diagnose.</figcaption>
+
+  <h3>What a triage test must achieve</h3>
+  <p>The World Health Organization describes the missing step as a <b>triage test</b> and sets minimum
+  targets: <b>sensitivity ≥ 90&nbsp;%</b> (at most 1 in 10 people with TB is missed) and
+  <b>specificity ≥ 70&nbsp;%</b> (at least 7 in 10 people without TB are spared the trip). It should be
+  cheap, need no laboratory and give the answer during the same visit.</p>
+
+  <table class="compact">
+    <tr><th style="width:27%">Option today</th><th style="width:20%">Usable at a FAP?</th><th>Why it does not solve the problem</th></tr>
+    <tr><td>Symptom questions only</td><td>yes</td><td>cheap, but symptoms alone either miss many people with TB or refer far too many without it</td></tr>
+    <tr><td>Chest X-ray with AI reading</td><td>no</td><td>needs an X-ray machine, power and radiation safety; only in larger centres</td></tr>
+    <tr><td>GeneXpert test for everyone</td><td>no</td><td>machines and cartridges are in district centres; the patient must travel first</td></tr>
+    <tr><td>Cough AI that sends audio to a server</td><td>often not</td><td>needs mobile internet; recordings of patients leave the phone</td></tr>
+    <tr><td><b>Tynys</b></td><td><b>yes</b></td><td>an ordinary phone, no internet, about a minute, explains its result, Kazakh / Russian / English</td></tr>
+  </table>
+
+  <div class="box teal"><b>Goal of the project.</b> A triage aid for village health posts that runs on an
+  ordinary phone without internet, takes about a minute, explains every decision, and is measured honestly
+  against the WHO targets on people it has never heard.</div>
+</section>
+
+<!-- ======================================================= 2 SOLUTION -->
+<section class="page">
+  <h2><span class="num">2</span>The solution: what the health worker sees</h2>
+  <p class="lead">Tynys is a web app (PWA). It opens from a link once, installs on the home screen and from
+  then on works with no connection. A screening has five steps:</p>
+
+  <div class="shots">
+    <div class="shot"><img src="../screenshots/en-2-consent.png" alt=""><div class="cap"><b><span class="step">1</span>Consent</b>what will happen; reminder to record in a ventilated room</div></div>
+    <div class="shot"><img src="../screenshots/en-3-questions.png" alt=""><div class="cap"><b><span class="step">2</span>Questions</b>one tap per answer; “don’t know” is allowed</div></div>
+    <div class="shot"><img src="../screenshots/en-4-recording.png" alt=""><div class="cap"><b><span class="step">3</span>Five coughs</b>1 s of quiet, then coughs; stops by itself</div></div>
+    <div class="shot"><img src="../screenshots/en-5-result.png" alt=""><div class="cap"><b><span class="step">4</span>Result</b>refer or not, risk scale, the three main reasons</div></div>
+    <div class="shot"><img src="../screenshots/en-7-about.png" alt=""><div class="cap"><b><span class="step">5</span>Transparency</b>which models, trained on what, how accurate</div></div>
+  </div>
+  <figcaption><b>Figure 2.</b> Real screenshots (English interface; Kazakh and Russian are identical in
+  layout). The yellow banner appears while the app runs demo models.</figcaption>
+
+  <div class="langs">
+    <figure><img src="../screenshots/kk-5-result.png" alt="Result screen in Kazakh"><figcaption>Kazakh</figcaption></figure>
+    <figure><img src="../screenshots/ru-5-result.png" alt="Result screen in Russian"><figcaption>Russian</figcaption></figure>
+    <figure><img src="../screenshots/kk-3-questions.png" alt="Questions in Kazakh"><figcaption>Kazakh</figcaption></figure>
+    <figure><img src="../screenshots/ru-1-home.png" alt="Home screen in Russian"><figcaption>Russian</figcaption></figure>
+  </div>
+
+  <h3>Built for a village health post</h3>
+  <div class="cols">
+    <div>
+      <p><b>Works offline.</b> A service worker keeps the app, both models and the inference engine
+      (ONNX Runtime Web, WebAssembly) on the phone. An automated test switches the network off and runs a
+      full screening.</p>
+      <p><b>Private by design.</b> There is no server and no account. The page’s Content-Security-Policy
+      forbids connections to any other site, so the code <i>cannot</i> send a recording away. Audio lives
+      in memory only while the result is shown.</p>
+      <p><b>Explains itself.</b> The result names the three answers or sounds that pushed the risk up or
+      down most, and shows where the patient sits on the risk scale.</p>
+    </div>
+    <div>
+      <p><b>Safe defaults.</b> The threshold is set for ≥ 90&nbsp;% sensitivity; a recording that is too
+      loud or has fewer than 3 real coughs must be repeated; the result screen reminds the health worker to
+      refer anyway if the cough has lasted over 2 weeks.</p>
+      <p><b>Three languages.</b> Kazakh, Russian and English, switchable at any time; large buttons for
+      gloved hands; no typing needed except age, weight and height.</p>
+      <p><b>Useful for the health system.</b> A local log counts screenings and referrals (no audio, no
+      names, no answers) and exports a CSV file for a pilot study.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 3 HOW IT WORKS -->
+<section class="flow">
+  <h2><span class="num">3</span>How it works: the AI inside</h2>
+  <p class="lead">Two small neural networks and one transparent statistical model, connected by classic
+  signal processing. Each part does one job and is tested on its own.</p>
+
+  <figure data-svg="figures/architecture.svg"></figure>
+  <figcaption><b>Figure 3.</b> The screening pipeline. Grey: deterministic signal processing; green: neural
+  networks; white: logistic regression.</figcaption>
+
+  <h3>3.1 Finding the coughs</h3>
+  <div class="side">
+    <div>
+      <p>The app records at the phone’s native rate (usually 48&nbsp;kHz) and converts to 16&nbsp;kHz with a
+      windowed-sinc filter. It measures the loudness of every 25&nbsp;ms frame, estimates the background from
+      the quietest 20&nbsp;% of frames and marks every sound at least 15&nbsp;dB louder as an <i>event</i>.
+      Each event becomes a 0.5&nbsp;s clip that starts 50&nbsp;ms before the onset.</p>
+      <p>The <b>cough detector</b>, a neural network, then rejects clips that are not coughs: speech,
+      breathing, a door, a clap. Its threshold is chosen on separate validation sounds so that at most
+      2&nbsp;% of non-cough sounds pass. Fewer than 3 accepted coughs means “record again”.</p>
+      <p>In Figure 4, event 1 (a breath before the first cough) is ignored; events 2–5 are real coughs and
+      go on to the TB model.</p>
+    </div>
+    <figure style="margin:0">
+      <img src="../screenshots/en-6a-sounds.png" alt="Recording with detected sound events" style="width:100%; border:0.8px solid var(--line); border-radius:8px">
+      <figcaption><b>Figure 4.</b> From the app’s “details for experts”: the recording, the events found and
+      the scores of both networks (sample recording from the open Coswara dataset).</figcaption>
+    </figure>
+  </div>
+
+  <div class="keep">
+  <h3>3.2 Scoring each cough</h3>
+  <figure data-svg="figures/cnn.svg"></figure>
+  <figcaption><b>Figure 5.</b> The network used for both jobs. The spectrogram is computed <i>inside</i> the
+  model file, so the phone feeds it raw samples and cannot prepare the sound differently from training.
+  The picture is the real log-mel image of the loudest cough in Figure 4.</figcaption>
+  </div>
+  <p>The <b>TB cough model</b> has the same architecture with different training data. It gives each cough a
+  score (a logit); the mean over the patient’s coughs is the <b>cough score</b>. Averaging several coughs
+  reduces the effect of one unusual cough.</p>
+
+  <h3>3.3 Combining the cough with the questions</h3>
+  <div class="side">
+    <div>
+      <p>Published results show that the cough sound alone carries limited information about TB, while
+      routine clinical questions add a lot (CODA TB DREAM Challenge, 2,143 people from 7 countries). Tynys
+      therefore combines both in a <b>logistic regression</b>:</p>
+      <p style="text-align:center; font-size:10.2pt; margin:6px 0 8px; line-height:1.6">risk = σ(b + w<sub>1</sub>z<sub>1</sub> + … + w<sub>n</sub>z<sub>n</sub> + w<sub>cough</sub>z<sub>cough</sub>)<br>z = (x − mean) / std</p>
+      <p>Every answer is standardised with the mean and spread of the training data. The product
+      w<sub>i</sub>z<sub>i</sub> is exactly how much that answer moved this patient’s risk, so the app shows
+      honest reasons such as “night sweats: yes — raised the risk” (Figure 6). Unanswered questions take the
+      training median; if fewer than 75&nbsp;% are answered, the app switches to the cough-only model. The
+      regularisation strength is chosen by nested cross-validation, split by person.</p>
+      <p><b>Decision threshold.</b> The highest score that still refers at least 90&nbsp;% of the people with
+      TB in the out-of-fold predictions. Missing TB is worse than one extra test, so the threshold follows the
+      WHO sensitivity target and specificity is whatever remains, reported honestly.</p>
+    </div>
+    <figure style="margin:0">
+      <img src="../screenshots/en-6b-reasons.png" alt="Contribution of each answer to the risk" style="width:100%; border:0.8px solid var(--line); border-radius:8px">
+      <figcaption><b>Figure 6.</b> Every answer’s push on the risk score, as the health worker sees it (demo
+      TB model, so the numbers mean nothing yet).</figcaption>
+    </figure>
+  </div>
+
+  <div class="keep">
+  <h3>3.4 Key design decisions</h3>
+  <table>
+    <tr><th style="width:26%">Decision</th><th style="width:24%">Instead of</th><th>Why</th></tr>
+    <tr><td>Spectrogram inside the ONNX model</td><td>computing it in JavaScript</td><td>training and phone cannot disagree; tested to 10<sup>−6</sup></td></tr>
+    <tr><td>Two networks: detector, then TB model</td><td>one network for everything</td><td>garbage input (speech, noise) is stopped before it can produce a confident TB score</td></tr>
+    <tr><td>Small CNN, 97,523 weights</td><td>large pretrained audio model</td><td>1.1&nbsp;MB, runs on cheap phones in under a second; less overfitting on a few hundred people</td></tr>
+    <tr><td>Logistic regression for fusion</td><td>gradient boosting, deep fusion</td><td>every reason is visible; robust with small data and across clinics</td></tr>
+    <tr><td>Threshold for 90&nbsp;% sensitivity</td><td>maximum accuracy</td><td>a missed TB case can infect others; an extra test costs a trip</td></tr>
+    <tr><td>Splits by person</td><td>random split of clips</td><td>coughs of one person in training and test would inflate the results</td></tr>
+    <tr><td>Web app (PWA), on-device</td><td>native app with a cloud server</td><td>installs from a link, one code base, offline, nothing leaves the phone, easy to audit</td></tr>
+    <tr><td>Python reference + JS app</td><td>one language only</td><td>Python for training and science, JS for phones; parity tests keep them identical</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ======================================================= 4 DATA -->
+<section class="flow">
+  <h2 style="margin-top:16px"><span class="num">4</span>Data and how we measure</h2>
+  <p class="lead">Only open datasets are used. No audio is stored in the repository; anyone can repeat
+  every step with the published scripts (<span class="mono">docs/DATA.md</span>).</p>
+
+  <table>
+    <tr><th style="width:20%">Dataset</th><th style="width:17%">Used for</th><th>Content</th><th style="width:14%">Licence</th></tr>
+    <tr><td><b>Zambia</b> (CIDRZ + Google Health AI)</td><td>TB model, questions</td><td>1,828 adults with TB symptoms in 3 Lusaka clinics; audio of 664 people recorded at once on a recorder and three phones (low, mid, high tier); culture / Xpert reference</td><td>ODbL</td></tr>
+    <tr><td><b>TBscreen</b> (Kenya)</td><td>external test only</td><td>149 people with TB and 46 with other lung disease in Nairobi; 3 microphones at once. Only 2.5&nbsp;GB of a 395&nbsp;GB archive is needed: our downloader reads the zip’s table of contents and fetches just the raw coughs with HTTP range requests</td><td>see dataset</td></tr>
+    <tr><td><b>ESC-50</b></td><td>cough detector</td><td>coughs and 49 other everyday sound classes</td><td>CC BY-NC 3.0</td></tr>
+    <tr><td><b>Coswara</b></td><td>cough detector</td><td>coughs, breathing, counting and vowels of the same people, recorded on their own phones</td><td>CC BY 4.0</td></tr>
+  </table>
+
+  <figure data-svg="figures/evaluation.svg"></figure>
+  <figcaption><b>Figure 7.</b> Three tests of honesty. A: every person is scored by a model that never heard
+  them. B: can the model work on a phone it has never heard? C: does it work in another country with other
+  microphones?</figcaption>
+
+  <div class="keep">
+  <h3>What we report</h3>
+  <ul>
+    <li><b>AUROC</b>: the probability that a random person with TB gets a higher risk than a random person
+    without TB (0.5 = coin toss, 1 = perfect), with a <b>95&nbsp;% confidence interval</b> from 1,000
+    bootstrap resamples of the people.</li>
+    <li><b>Sensitivity and specificity</b> at the app’s threshold, compared with the WHO targets.</li>
+    <li><b>Impact per 100 people with cough</b>: how many are referred, how many tests are saved and how many
+    TB cases are found or missed, at a prevalence of 5, 10 and 20&nbsp;%.</li>
+    <li>Engineering checks: Python and phone give the same numbers; time and size on the device.</li>
+  </ul>
+  </div>
+  <div class="box amber"><b>Data ethics.</b> We use the data under their licences and cite them. The CODA TB
+  DREAM data are not available to minors, so we do not use them; an adult supervisor may submit our ready
+  container (<span class="mono">docker/coda</span>) to the challenge’s benchmark, which runs it on hidden
+  data. No patient was recorded for this project.</div>
+</section>
+
+<!-- ======================================================= 5 RESULTS -->
+<section class="flow">
+  <div class="keep">
+  <h2 style="margin-top:16px"><span class="num">5</span>Results</h2>
+
+  <h3 style="margin-top:2px">5.1 Engineering checks (measured)</h3>
+  <table class="compact">
+    <tr><th style="width:40%">Check</th><th>Result</th></tr>
+    <tr><td>Same recording, browser vs Python reference</td><td class="measured">identical events; network outputs differ by &lt; 2·10<sup>−6</sup>, final risk by &lt; 10<sup>−7</sup></td></tr>
+    <tr><td>Analysis time for 5 coughs</td><td><span class="measured">0.55 s</span> in headless Chromium on a laptop CPU; on a budget Android phone: <span data-r="device/phone_seconds" data-f="s"></span></td></tr>
+    <tr><td>Size on the phone</td><td class="measured">2 × 1.1 MB models + 15 MB inference engine, cached once</td></tr>
+    <tr><td>Works with the network switched off</td><td class="measured">yes (automated browser test)</td></tr>
+    <tr><td>Automated tests</td><td class="measured">60 Python + 18 JavaScript + 4 browser tests, run on every change</td></tr>
+  </table>
+  </div>
+
+  <h3>5.2 Cough detector (measured on held-out open data)</h3>
+  <div data-show-if="detector">
+    <div class="side">
+      <div>
+        <p>Tested on <span data-r="detector/n_test_clips" data-f="int"></span> clips
+        (<span data-r="detector/n_test_coughs" data-f="int"></span> coughs) from recordings and people that
+        were used neither for training nor for choosing the threshold.</p>
+        <table class="compact">
+          <tr><th>Measure</th><th class="num">Result</th></tr>
+          <tr><td>AUROC, cough vs other sound</td><td class="num"><span data-r="detector/clip_auroc" data-f="auc"></span> <span class="small">(<span data-r="detector/clip_auroc_ci95" data-f="ci" data-optional></span>)</span></td></tr>
+          <tr><td>Real coughs accepted</td><td class="num"><span data-r="detector/cough_acceptance_rate" data-f="pct"></span></td></tr>
+          <tr><td>Other sounds accepted as cough</td><td class="num"><span data-r="detector/false_accept_rate" data-f="pct"></span></td></tr>
+        </table>
+        <p class="small">Training data: ESC-50 (628 of 2,000 clips: all coughs and 12 of each other class)
+        and Coswara (120 people). Real coughs that are rejected cost only a repeated recording.</p>
+      </div>
+      <figure style="margin-top:0" data-show-if="detector/false_accept_by_source">
+        <img src="../figures/detector.svg" alt="False accepts by sound type" style="width:100%">
+        <figcaption><b>Figure 8.</b> Non-cough sounds let through, by type (held-out test clips).</figcaption>
+      </figure>
+    </div>
+  </div>
+  <p data-hide-if="detector"><span class="pending">PENDING</span> Cough detector not trained yet.</p>
+
+  <div class="keep">
+  <h3>5.3 TB triage on people never seen in training</h3>
+  <table class="compact">
+    <tr><th style="width:30%">Model (Zambia, 5-fold CV by person)</th><th class="num">AUROC (95 % CI)</th><th class="num">Sensitivity</th><th class="num">Specificity</th><th class="num">WHO target met?</th></tr>
+    <tr><td>Cough only</td>
+      <td class="num"><span data-r="variants_per_participant/audio_only/auroc" data-f="auc"></span> <span class="small" data-r="variants_per_participant/audio_only/auroc_ci95" data-f="ci" data-optional></span></td>
+      <td class="num"><span data-r="variants_per_participant/audio_only/sensitivity" data-f="pct"></span></td>
+      <td class="num"><span data-r="variants_per_participant/audio_only/specificity" data-f="pct"></span></td>
+      <td class="num"><span data-r="variants_per_participant/audio_only/meets_who_minimum" data-f="yesno"></span></td></tr>
+    <tr><td>Questions only</td>
+      <td class="num"><span data-r="variants_per_participant/clinical_only/auroc" data-f="auc"></span> <span class="small" data-r="variants_per_participant/clinical_only/auroc_ci95" data-f="ci" data-optional></span></td>
+      <td class="num"><span data-r="variants_per_participant/clinical_only/sensitivity" data-f="pct"></span></td>
+      <td class="num"><span data-r="variants_per_participant/clinical_only/specificity" data-f="pct"></span></td>
+      <td class="num"><span data-r="variants_per_participant/clinical_only/meets_who_minimum" data-f="yesno"></span></td></tr>
+    <tr><td><b>Cough + questions (Tynys)</b></td>
+      <td class="num"><b><span data-r="variants_per_participant/fusion/auroc" data-f="auc"></span></b> <span class="small" data-r="variants_per_participant/fusion/auroc_ci95" data-f="ci" data-optional></span></td>
+      <td class="num"><span data-r="variants_per_participant/fusion/sensitivity" data-f="pct"></span></td>
+      <td class="num"><span data-r="variants_per_participant/fusion/specificity" data-f="pct"></span></td>
+      <td class="num"><span data-r="variants_per_participant/fusion/meets_who_minimum" data-f="yesno"></span></td></tr>
+  </table>
+  </div>
+
+  <div class="side">
+    <div>
+      <table class="compact">
+        <tr><th>Robustness test</th><th class="num">AUROC</th></tr>
+        <tr><td>Phone A never heard (low tier)</td><td class="num"><span data-r="unseen_phone/Phone A/auroc" data-f="auc"></span></td></tr>
+        <tr><td>Phone B never heard (mid tier)</td><td class="num"><span data-r="unseen_phone/Phone B/auroc" data-f="auc"></span></td></tr>
+        <tr><td>Phone C never heard (high tier)</td><td class="num"><span data-r="unseen_phone/Phone C/auroc" data-f="auc"></span></td></tr>
+        <tr><td>Kenya, cough only (other country)</td><td class="num"><span data-r="external/per_participant/auroc" data-f="auc"></span></td></tr>
+      </table>
+      <p class="small">For comparison, the CODA TB DREAM Challenge’s best models reached AUROC 0.69–0.74 with
+      cough only and 0.83 with cough and clinical data; none met the WHO target.</p>
+    </div>
+    <div>
+      <figure style="margin:0" data-show-if="variants_per_participant">
+        <img src="../figures/roc.svg" alt="ROC curves" style="width:100%">
+        <figcaption><b>Figure 9.</b> ROC curves from out-of-fold predictions.</figcaption>
+      </figure>
+      <div class="box" data-hide-if="variants_per_participant" style="height:150px">
+        <span class="pending">PENDING</span>
+        <p class="small" style="margin-top:6px">Figure 9 (ROC curves of cough only, questions only and cough
+        + questions, with the WHO target zone) is drawn automatically from the out-of-fold predictions after
+        training on the Zambia data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 5.4 + 6 + 7 -->
+<section class="page">
+  <div class="keep">
+  <h3>5.4 What this means for 100 people with cough</h3>
+  <p>Expected numbers per 100 adults with cough at a health post, if 10&nbsp;% of them have TB (an
+  illustrative share; the real one differs between places, and the report also gives 5&nbsp;% and
+  20&nbsp;%).</p>
+  <table class="compact">
+    <tr><th style="width:36%">Rule</th><th class="num">Sent to the test</th><th class="num">Tests saved</th><th class="num">TB found</th><th class="num">TB missed</th></tr>
+    <tr><td>Send everybody</td><td class="num">100</td><td class="num">0</td><td class="num">10</td><td class="num">0</td></tr>
+    <tr><td>A test exactly at the WHO minimum (90 % / 70 %)</td><td class="num">36</td><td class="num">64</td><td class="num">9</td><td class="num">1</td></tr>
+    <tr><td><b>Tynys</b> (measured sensitivity and specificity)</td>
+      <td class="num"><span data-r="variants_per_participant/fusion/impact/1/referred_per_100" data-f="n1"></span></td>
+      <td class="num"><span data-r="variants_per_participant/fusion/impact/1/tests_saved_per_100" data-f="n1"></span></td>
+      <td class="num"><span data-r="variants_per_participant/fusion/impact/1/tb_caught_per_100" data-f="n1"></span></td>
+      <td class="num"><span data-r="variants_per_participant/fusion/impact/1/tb_missed_per_100" data-f="n1"></span></td></tr>
+  </table>
+  </div>
+
+  <h2 style="margin-top:14px"><span class="num">6</span>Testing with health workers</h2>
+  <p>Before any use with patients, we test whether health workers can use the app correctly. The protocol
+  (<span class="mono">docs/forms/</span>, in Kazakh, Russian and English) asks 8–10 feldshers, nurses or
+  medical students to screen two <i>invented</i> patients, explain the result, find the reasons, switch the
+  language and repeat offline. We measure task success, time and the System Usability Scale (SUS, 0–100;
+  68 is average). Participants are adults who sign a consent form; no audio and no personal health data are
+  kept, and participants with a cough use the built-in sample instead of coughing.</p>
+  <table class="compact">
+    <tr><th>Measure</th><th class="num">Result</th></tr>
+    <tr><td>Participants</td><td class="num"><span data-r="usability/n" data-f="int"></span></td></tr>
+    <tr><td>Screenings completed without help</td><td class="num"><span data-r="usability/success" data-f="pct"></span></td></tr>
+    <tr><td>Median time from “New patient” to result</td><td class="num"><span data-r="usability/median_seconds" data-f="s"></span></td></tr>
+    <tr><td>SUS score (mean)</td><td class="num"><span data-r="usability/sus" data-f="n1"></span></td></tr>
+  </table>
+
+  <h2 style="margin-top:14px"><span class="num">7</span>Limitations and safety</h2>
+  <ul>
+    <li><b>Not validated in Kazakhstan.</b> The training data come from Zambia and Kenya. People, languages,
+    phones and other lung diseases differ here. Real use would need a prospective study approved by an ethics
+    committee, together with the regional TB service.</li>
+    <li><b>Cough sound is a weak signal.</b> Published cough-only models reach AUROC of about 0.7; most of the
+    accuracy comes from the questions. We report both separately so nobody over-trusts the cough.</li>
+    <li><b>Reference tests are imperfect.</b> Sputum culture and Xpert miss some TB, so some “healthy” labels
+    are wrong.</li>
+    <li><b>Adults only.</b> Children, people living with HIV and drug-resistant TB were not evaluated
+    separately.</li>
+    <li><b>Safety measures in the app:</b> sensitivity-first threshold, “refer anyway” rule, quality gate,
+    infection-control reminder, clear “not a diagnosis” wording, and a visible banner while demo models are
+    used.</li>
+  </ul>
+</section>
+
+<!-- ======================================================= 8 CONCLUSION -->
+<section class="page">
+  <h2><span class="num">8</span>Conclusion and next steps</h2>
+  <p class="lead">Tynys shows that a complete, explainable TB triage pipeline can run on an ordinary phone
+  with no internet: from the raw microphone signal to a decision with reasons, in under a second of
+  computation.</p>
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:2px">What we built</h3>
+      <ul>
+        <li>A signal-processing chain and two small CNNs with the spectrogram inside the model file.</li>
+        <li>A transparent risk model that turns every answer into a visible reason.</li>
+        <li>An offline, private, three-language web app with automated tests that prove the phone and
+        Python give the same answer.</li>
+        <li>An honest evaluation design: splits by person, an unseen phone, another country, confidence
+        intervals and impact per 100 people.</li>
+        <li>Tools other teams can reuse: a partial downloader for huge zip archives and a benchmark
+        container for the CODA challenge.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:2px">What we learned</h3>
+      <ul>
+        <li>The hardest part of medical AI is not the network but honest measurement: one careless split
+        can make a weak model look excellent.</li>
+        <li>Explainability and simple models matter when the user is a health worker, not an engineer.</li>
+        <li>Running AI on the device changes the design: size, speed, privacy and the exact same maths in
+        two languages.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Next steps</h3>
+  <table class="compact">
+    <tr><th style="width:24%">When</th><th>Step</th></tr>
+    <tr><td>December 2026</td><td>Train on the Zambia data, run the robustness tests, update this document automatically.</td></tr>
+    <tr><td>January 2027</td><td>Usability test with health workers; native-speaker review of the Kazakh texts; timing on budget Android phones.</td></tr>
+    <tr><td>Spring 2027</td><td>Submit the CODA benchmark container through the supervisor; present the results to the regional TB service.</td></tr>
+    <tr><td>Later</td><td>A prospective study at health posts, approved by an ethics committee, before any clinical use.</td></tr>
+  </table>
+
+  <div class="box teal" style="margin-top:14px"><b>In one sentence:</b> Tynys gives a village health worker a
+  fast, private and explainable second opinion on who needs a TB test, and tells the truth about how good that
+  opinion is.</div>
+</section>
+
+<!-- ======================================================= APPENDICES -->
+<section class="page">
+  <div class="kicker">Appendices (not counted in the page limit)</div>
+
+  <h3>A. References</h3>
+  <ol class="refs">
+    <li>World Health Organization. <i>Global Tuberculosis Report 2025.</i> Geneva: WHO; 2025.</li>
+    <li>World Health Organization. <i>High-priority target product profiles for new tuberculosis diagnostics: report of a consensus meeting.</i> Geneva: WHO; 2014.</li>
+    <li>Tuberculosis and impact of COVID-19 on spread of epidemics in Kazakhstan. <i>Pathogens</i> 2025; 14(6): 559.</li>
+    <li>Huddart S. et al. Solicited cough sound analysis for tuberculosis triage testing: the CODA TB DREAM Challenge dataset. <i>Scientific Data</i> 2024.</li>
+    <li>Jaganath D. et al. Accelerating cough-based algorithms for pulmonary tuberculosis screening: results from the CODA TB DREAM Challenge. <i>Open Forum Infectious Diseases</i> 2025.</li>
+    <li>Sharma M. et al. TBscreen: A passive cough classifier for tuberculosis screening with a controlled dataset. <i>Science Advances</i> 2024.</li>
+    <li>Google Health AI, CIDRZ. Google + CIDRZ Health AI Evaluation Zambia (dataset). Kaggle: googlehealthai/google-health-ai.</li>
+    <li>Piczak K. J. ESC: Dataset for Environmental Sound Classification. <i>ACM Multimedia</i> 2015.</li>
+    <li>Bhattacharya D. et al. Coswara: a respiratory sounds and symptoms dataset for COVID-19 diagnosis. <i>Scientific Data</i> 2023.</li>
+    <li>Park D. S. et al. SpecAugment: a simple data augmentation method for automatic speech recognition. <i>Interspeech</i> 2019.</li>
+    <li>Brooke J. SUS: a “quick and dirty” usability scale. In: <i>Usability Evaluation in Industry</i>, 1996.</li>
+    <li>Mitchell M. et al. Model cards for model reporting. <i>FAT* 2019</i>.</li>
+    <li>ONNX Runtime Web (Microsoft, MIT licence), version 1.31.1.</li>
+  </ol>
+
+  <h3>B. Declaration of AI use</h3>
+  <p>AI inside the product: two CNNs and a logistic regression trained by us (Section 3); no generative AI and
+  no cloud AI service is used by the app. AI tools used to build the project: the AI coding assistant Claude
+  (Anthropic) helped to research the rules and datasets and to write the first version of much of the code,
+  tests and documentation. The team ran, tested and checked everything; all reported numbers come from our
+  own runs. The full declaration, including what each team member did, is in
+  <span class="mono">AI_USE_DECLARATION.md</span>.</p>
+
+  <h3>C. How to reproduce</h3>
+  <p class="mono" style="white-space:pre-line; background:var(--soft); padding:8px 10px; border-radius:6px">pip install -r requirements.txt
+bash scripts/demo_pipeline.sh                # whole pipeline on synthetic data, ~1 minute
+python -m pytest &amp;&amp; npm test &amp;&amp; npm run test:e2e   # all tests
+# real data and training: docs/DATA.md;  then:
+python -m tynys.report --runs runs --out docs &amp;&amp; node scripts/build_docs.mjs</p>
+
+  <h3>D. Licences</h3>
+  <p>Code and documentation: MIT. ONNX Runtime Web: MIT (Microsoft). Inter font: SIL Open Font License 1.1.
+  Datasets keep their own licences (ODbL, CC BY 4.0, CC BY-NC 3.0) and are not redistributed. Trained model
+  weights are for non-commercial research use.</p>
+</section>
+
+</body>
+</html>

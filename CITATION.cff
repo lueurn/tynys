@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use Tynys, please cite it as below, and cite the datasets listed in docs/DATA.md."
+title: "Tynys: offline cough-based tuberculosis triage for rural primary care"
+type: software
+version: 0.1.0
+date-released: 2026-12-01
+license: MIT
+authors:
+  - name: "The Tynys team (INFOMATRIX-ASIA 2027)"
+keywords:
+  - tuberculosis
+  - cough
+  - triage
+  - audio classification
+  - offline
+  - ONNX

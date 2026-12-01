@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 750 178" font-family="Inter, Arial, sans-serif" role="img" aria-label="The neural network: raw audio, log-mel front end inside the model, 4 convolution blocks, global average pooling, one logit">
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+    <style>
+      .t { font-size: 11px; font-weight: 600; fill: #191919; }
+      .d { font-size: 9.5px; fill: #3c4043; }
+      .n { font-size: 9px; fill: #5f6368; }
+      .box { fill: #e3f1ef; stroke: #0f766e; stroke-width: 1.2; }
+      .fe  { fill: #f6f7f7; stroke: #9aa0a6; stroke-width: 1; }
+      .onnx { fill: none; stroke: #0f766e; stroke-width: 1; stroke-dasharray: 4 3; }
+      .a   { stroke: #5f6368; stroke-width: 1.3; fill: none; marker-end: url(#arrow2); }
+      .wave { fill: none; stroke: #0f766e; stroke-width: 1; }
+      .layer { fill: #ffffff; stroke: #0f766e; stroke-width: 1; }
+      .teal { fill: #0f766e; }
+    </style>
+  </defs>
+
+  <!-- everything inside the ONNX file -->
+  <rect class="onnx" x="100" y="4" width="650" height="128" rx="9"/>
+  <text class="n teal" x="110" y="17" font-weight="600">INSIDE THE ONNX MODEL FILE (1.1 MB)</text>
+
+  <!-- input -->
+  <rect class="fe" x="0" y="28" width="86" height="92" rx="7"/>
+  <text class="t" x="8" y="45">0.5 s audio</text>
+  <path class="wave" d="M8,78 L14,78 L16,60 L18,95 L20,52 L22,100 L24,64 L26,90 L28,70 L30,84 L33,74 L36,81 L40,76 L46,79 L52,77 L60,78 L78,78"/>
+  <text class="d" x="8" y="108">8,000 samples</text>
+
+  <line class="a" x1="86" y1="74" x2="108" y2="74"/>
+
+  <!-- front end -->
+  <rect class="fe" x="110" y="28" width="122" height="92" rx="7"/>
+  <text class="t" x="118" y="45">Log-mel front end</text>
+  <text class="d" x="118" y="62">loudness → RMS 0.1</text>
+  <text class="d" x="118" y="76">STFT as convolution</text>
+  <text class="d" x="118" y="90">25 ms window, 10 ms</text>
+  <text class="d" x="118" y="104">64 mel bands, log</text>
+
+  <line class="a" x1="232" y1="74" x2="246" y2="74"/>
+
+  <!-- log-mel picture -->
+  <image href="figures/logmel.png" x="248" y="30" width="86" height="72" preserveAspectRatio="none"/>
+  <rect x="248" y="30" width="86" height="72" fill="none" stroke="#9aa0a6" stroke-width="0.8"/>
+  <text class="d" x="248" y="116">64 × 51 image</text>
+
+  <line class="a" x1="334" y1="66" x2="348" y2="66"/>
+
+  <!-- conv blocks drawn as shrinking layers -->
+  <rect class="box" x="350" y="28" width="150" height="92" rx="7"/>
+  <text class="t" x="358" y="45">4 convolution blocks</text>
+  <rect class="layer" x="360" y="54" width="18" height="40"/>
+  <rect class="layer" x="384" y="59" width="20" height="30"/>
+  <rect class="layer" x="410" y="63" width="22" height="22"/>
+  <rect class="layer" x="438" y="66" width="26" height="16"/>
+  <text class="n" x="362" y="106">16</text>
+  <text class="n" x="388" y="106">32</text>
+  <text class="n" x="414" y="106">64</text>
+  <text class="n" x="440" y="106">128</text>
+  <text class="n" x="470" y="70">filters</text>
+  <text class="n" x="358" y="117" font-size="8.5">3×3 conv · BatchNorm · ReLU · max-pool</text>
+
+  <line class="a" x1="500" y1="74" x2="514" y2="74"/>
+
+  <rect class="box" x="516" y="28" width="104" height="92" rx="7"/>
+  <text class="t" x="524" y="45">Average pool</text>
+  <text class="d" x="524" y="62">128 numbers:</text>
+  <text class="d" x="524" y="76">a fingerprint of</text>
+  <text class="d" x="524" y="90">the sound</text>
+
+  <line class="a" x1="620" y1="74" x2="634" y2="74"/>
+
+  <rect class="box" x="636" y="28" width="104" height="92" rx="7"/>
+  <text class="t" x="644" y="45">Linear layer</text>
+  <text class="d" x="644" y="62">dropout 0.3</text>
+  <text class="d" x="644" y="76">→ 1 number:</text>
+  <text class="d" x="644" y="90">the logit</text>
+  <text class="d" x="644" y="104">(σ → probability)</text>
+
+  <text class="n" x="0" y="150">Training only: SpecAugment hides random frequency bands and time steps, so the network cannot rely on one phone’s sound.</text>
+  <text class="n" x="0" y="166">97,523 trainable weights. The same network is trained twice: once to find coughs, once to score them for TB.</text>
+</svg>

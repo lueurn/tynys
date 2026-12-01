@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тестирование удобства приложения Tynys</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Inter", "Segoe UI", Arial, sans-serif; color: #191919; font-size: 10.5pt; line-height: 1.38; margin: 0; background: #fff; }
+.page { page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+h1 { font-size: 15pt; margin: 0 0 2px; }
+h2 { font-size: 11.5pt; margin: 12px 0 4px; }
+.sub { color: #555; margin: 0 0 10px; font-size: 9.5pt; }
+p { margin: 4px 0; }
+ul { margin: 2px 0 4px 18px; padding: 0; }
+li { margin: 1px 0; }
+.box { border: 1px solid #bbb; border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+.sign { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-top: 8px; }
+.line { border-bottom: 1px solid #555; height: 22px; }
+.label { font-size: 8.5pt; color: #555; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0; font-size: 9.5pt; }
+th, td { border: 1px solid #999; padding: 3px 5px; text-align: left; vertical-align: top; }
+th { background: #f0f0f0; }
+td.c, th.c { text-align: center; width: 30px; }
+.small { font-size: 8.5pt; color: #555; }
+.check { display: inline-block; width: 11px; height: 11px; border: 1px solid #333; margin-right: 5px; vertical-align: -1px; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>
+</head>
+<body>
+<section class="page">
+  <h1>Тестирование удобства приложения Tynys</h1>
+  <p class="sub">Ученический исследовательский проект для INFOMATRIX-ASIA 2027. Информация для участника, согласие и анкета.</p>
+  <h2>Что такое Tynys?</h2><p>Tynys — приложение для телефона, которое сделал школьник. Оно записывает несколько покашливаний, задаёт обычные вопросы и подсказывает, нужно ли человеку обследование на туберкулёз. Это исследовательский прототип: <b>не медицинское изделие</b>, оно не ставит диагноз.</p>
+  <h2>Что нужно сделать? (около 15 минут)</h2><ul><li>Поработать с приложением на телефоне, как на приёме пациента. Ученик даст карточку с <b>вымышленным</b> пациентом; пожалуйста, не вводите настоящие данные о своём здоровье или здоровье других людей.</li><li>Для записи можно покашлять в телефон самому или использовать встроенную пробную запись. Если у вас сегодня кашель, температура или плохое самочувствие, используйте только пробную запись.</li><li>Заполнить анкету из 10 вопросов на следующей странице и рассказать, что было трудно.</li></ul>
+  <h2>Что мы сохраняем?</h2><ul><li>Ваши ответы в анкете, время каждого шага и заметки ученика о трудностях.</li><li>Код участника вместо имени. Имя есть только на этой странице согласия, которую руководитель хранит отдельно.</li><li><b>Звук не сохраняется</b>, ничего не отправляется через интернет, медицинские сведения о вас не собираются.</li></ul>
+  <h2>Как будут использованы результаты?</h2><p>Только обезличенные итоги (например, средний балл или цитата без имени) могут появиться в документации проекта, презентации, видео и в открытом репозитории кода.</p>
+  <h2>Ваши права</h2><p>Участие добровольное. Вы можете остановиться в любой момент без объяснения причин. До публикации результатов вы можете попросить удалить ваши ответы. Вопросы можно задать ученику или руководителю (контакты ниже).</p>
+  <div class="box">
+    <h2 style="margin-top:0">Согласие</h2>
+    <p><span class='check'></span>Я прочитал(а) эту страницу (или мне её прочитали), на мои вопросы ответили.</p><p><span class='check'></span>Мне 18 лет или больше, либо ниже подписывается мой родитель/законный представитель.</p><p><span class='check'></span>Я согласен(на) участвовать и на использование моих обезличенных ответов, как описано выше.</p>
+    <div class="sign"><div><div class="line"></div><div class="label">ФИО участника</div></div><div><div class="line"></div><div class="label">Подпись</div></div><div><div class="line"></div><div class="label">Дата</div></div><div><div class="line"></div><div class="label">Код участника (заполняет ученик)</div></div></div>
+    <div class="sign" style="grid-template-columns:1fr"><div><div class="line"></div><div class="label">Родитель/законный представитель (если младше 18): ФИО и подпись</div></div></div>
+    <div class="sign"><div><div class="line"></div><div class="label">Ученик (ФИО, контакт)</div></div><div><div class="line"></div><div class="label">Руководитель (ФИО, контакт)</div></div></div>
+  </div>
+</section>
+<section class="page">
+  <h1>Лист наблюдения (заполняет ученик)</h1>
+  <table><tr><th style='width:45%'>Код участника</th><td></td></tr><tr><th style='width:45%'>Роль (фельдшер / медсестра / врач / студент / другое)</th><td></td></tr><tr><th style='width:45%'>Стаж работы, лет</th><td></td></tr><tr><th style='width:45%'>Модель телефона</th><td></td></tr><tr><th style='width:45%'>Язык приложения</th><td></td></tr></table>
+  <h2>Задания</h2>
+  <table><tr><th>№</th><th>Задание</th><th>Выполнено: да / с помощью / нет</th><th>Время (с)</th><th>Заметки</th></tr><tr><td class='c'>1</td><td>Провести скрининг вымышленного пациента: согласие, вопросы, запись, результат</td><td></td><td></td><td style='width:28%'></td></tr><tr><td class='c'>2</td><td>Объяснить результат «пациенту» своими словами</td><td></td><td></td><td style='width:28%'></td></tr><tr><td class='c'>3</td><td>Найти, почему приложение дало такой результат</td><td></td><td></td><td style='width:28%'></td></tr><tr><td class='c'>4</td><td>Переключить язык приложения</td><td></td><td></td><td style='width:28%'></td></tr><tr><td class='c'>5</td><td>Повторить скрининг с выключенными мобильными данными и Wi-Fi</td><td></td><td></td><td style='width:28%'></td></tr></table>
+  <h2>Вымышленные пациенты (прочитайте карточку и отвечайте на вопросы за этого человека)</h2>
+  <div class="cards"><div class="box"><b>Пациент А.</b> Мужчина, 46 лет. Вес 58 кг, рост 172 см. Кашель 3–4 недели. Ночная потливость: да. Похудание: да. Температура: нет. Кровь при кашле: нет. Боль в груди: нет. Одышка: да. Болел туберкулёзом раньше: нет. Курит: да.</div><div class="box"><b>Пациент Б.</b> Женщина, 29 лет. Вес 63 кг, рост 165 см. Кашель меньше недели. Ночная потливость: нет. Похудание: нет. Температура: да. Кровь при кашле: нет. Боль в груди: нет. Одышка: нет. Болела туберкулёзом раньше: нет. Курит: нет.</div></div>
+</section>
+<section class="page">
+  <h1>Анкета (шкала удобства System Usability Scale)</h1>
+  <p class="small">Отметьте одну клетку в каждой строке. 1 = совершенно не согласен(на), 5 = полностью согласен(на).</p>
+  <table><tr><th class="c">#</th><th></th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th></tr><tr><td class='c'>1</td><td>Думаю, я хотел(а) бы часто пользоваться этим приложением.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>2</td><td>Приложение показалось мне неоправданно сложным.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>3</td><td>Приложением было легко пользоваться.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>4</td><td>Думаю, мне понадобилась бы помощь технического специалиста, чтобы пользоваться этим приложением.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>5</td><td>Разные функции приложения хорошо связаны между собой.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>6</td><td>В приложении слишком много несогласованности.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>7</td><td>Думаю, большинство людей очень быстро научились бы пользоваться этим приложением.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>8</td><td>Пользоваться приложением было очень неудобно.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>9</td><td>Я чувствовал(а) себя уверенно, пользуясь приложением.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr><tr><td class='c'>10</td><td>Мне пришлось многому научиться, прежде чем я смог(ла) начать пользоваться приложением.</td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td><td class='c'><span class='check'></span></td></tr></table>
+  <h2>Три коротких вопроса</h2>
+  <p><b>1.</b> Какой момент был самым трудным или непонятным?</p><div class='line'></div><div class='line'></div><p><b>2.</b> Стали бы вы пользоваться таким приложением на работе? Почему?</p><div class='line'></div><div class='line'></div><p><b>3.</b> Что нам изменить в первую очередь?</p><div class='line'></div><div class='line'></div>
+  <p class="small" style="margin-top:14px">Подсчёт (ученик): нечётные пункты — балл − 1, чётные — 5 − балл; сумма × 2,5 = SUS (0–100). SUS: J. Brooke, 1996. Перевод наш, не валидирован.</p>
+</section>
+</body>
+</html>

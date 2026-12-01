@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 292" font-family="Inter, Arial, sans-serif" role="img" aria-label="Tynys pipeline: microphone, quality gate, event finder, cough detector, TB cough model, risk model, decision; routine questions feed the risk model">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+    <style>
+      .t { font-size: 11px; font-weight: 600; fill: #191919; }
+      .d { font-size: 9.5px; fill: #3c4043; }
+      .w { fill: #ffffff; }
+      .n { font-size: 9px; fill: #5f6368; }
+      .lane { font-size: 9px; font-weight: 600; fill: #5f6368; letter-spacing: 0.06em; }
+      .dsp { fill: #f6f7f7; stroke: #9aa0a6; stroke-width: 1; }
+      .cnn { fill: #e3f1ef; stroke: #0f766e; stroke-width: 1.2; }
+      .lr  { fill: #ffffff; stroke: #0f766e; stroke-width: 1.6; }
+      .out { fill: #0f766e; stroke: #0f766e; }
+      .q   { fill: #fff8e6; stroke: #c99a2e; stroke-width: 1; }
+      .a   { stroke: #5f6368; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+      .back { stroke: #9aa0a6; stroke-width: 1; fill: none; stroke-dasharray: 3 3; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <text class="lane" x="0" y="11">AUDIO: 5 COUGHS</text>
+
+  <rect class="dsp" x="0" y="20" width="86" height="86" rx="7"/>
+  <text class="t" x="8" y="38">Microphone</text>
+  <text class="d" x="8" y="56">phone, 48 kHz</text>
+  <text class="d" x="8" y="70">1 s quiet, then</text>
+  <text class="d" x="8" y="84">5 coughs;</text>
+  <text class="d" x="8" y="98">stops by itself</text>
+
+  <rect class="dsp" x="100" y="20" width="92" height="86" rx="7"/>
+  <text class="t" x="108" y="38">Quality gate</text>
+  <text class="d" x="108" y="56">resample to</text>
+  <text class="d" x="108" y="70">16 kHz; clipping</text>
+  <text class="d" x="108" y="84">≤ 1 %; measure</text>
+  <text class="d" x="108" y="98">background noise</text>
+
+  <rect class="dsp" x="206" y="20" width="92" height="86" rx="7"/>
+  <text class="t" x="214" y="38">Event finder</text>
+  <text class="d" x="214" y="56">loudness every</text>
+  <text class="d" x="214" y="70">10 ms; ≥ 15 dB</text>
+  <text class="d" x="214" y="84">above noise →</text>
+  <text class="d" x="214" y="98">0.5 s clips</text>
+
+  <rect class="cnn" x="312" y="20" width="102" height="86" rx="7"/>
+  <text class="t" x="320" y="38">Cough detector</text>
+  <text class="d" x="320" y="56">CNN, 97 k weights</text>
+  <text class="d" x="320" y="70">drops speech,</text>
+  <text class="d" x="320" y="84">breathing, claps,</text>
+  <text class="d" x="320" y="98">doors, noise</text>
+
+  <rect class="cnn" x="428" y="20" width="108" height="86" rx="7"/>
+  <text class="t" x="436" y="38">TB cough model</text>
+  <text class="d" x="436" y="56">CNN, 97 k weights</text>
+  <text class="d" x="436" y="70">one score per</text>
+  <text class="d" x="436" y="84">cough; mean =</text>
+  <text class="d" x="436" y="98">cough score</text>
+
+  <rect class="lr" x="552" y="20" width="94" height="200" rx="7"/>
+  <text class="t" x="560" y="38">Risk model</text>
+  <text class="d" x="560" y="56">logistic</text>
+  <text class="d" x="560" y="70">regression:</text>
+  <text class="d" x="560" y="88">risk =</text>
+  <text class="d" x="560" y="102">σ(b + Σ wᵢzᵢ)</text>
+  <text class="d" x="560" y="122">each wᵢzᵢ is</text>
+  <text class="d" x="560" y="136">one visible</text>
+  <text class="d" x="560" y="150">reason</text>
+  <text class="d" x="560" y="172">&lt; 75 % answered</text>
+  <text class="d" x="560" y="186">→ cough-only</text>
+  <text class="d" x="560" y="200">model</text>
+
+  <rect class="out" x="660" y="20" width="90" height="200" rx="7"/>
+  <text class="t w" x="668" y="38">Decision</text>
+  <text class="d w" x="668" y="56">refer for a TB</text>
+  <text class="d w" x="668" y="70">test: yes / no</text>
+  <text class="d w" x="668" y="92">threshold set</text>
+  <text class="d w" x="668" y="106">for ≥ 90 %</text>
+  <text class="d w" x="668" y="120">sensitivity</text>
+  <text class="d w" x="668" y="142">risk level +</text>
+  <text class="d w" x="668" y="156">3 strongest</text>
+  <text class="d w" x="668" y="170">reasons</text>
+
+  <line class="a" x1="86" y1="63" x2="98" y2="63"/>
+  <line class="a" x1="192" y1="63" x2="204" y2="63"/>
+  <line class="a" x1="298" y1="63" x2="310" y2="63"/>
+  <line class="a" x1="414" y1="63" x2="426" y2="63"/>
+  <line class="a" x1="536" y1="63" x2="550" y2="63"/>
+  <line class="a" x1="646" y1="120" x2="658" y2="120"/>
+
+  <path class="back" d="M363,106 L363,124 L43,124 L43,108"/>
+  <text class="n" x="104" y="137">fewer than 3 coughs accepted, or too loud → “please record again”</text>
+
+  <text class="lane" x="0" y="160">QUESTIONS</text>
+  <rect class="q" x="0" y="166" width="536" height="54" rx="7"/>
+  <text class="t" x="10" y="182">Routine questions, answered by the health worker</text>
+  <text class="d" x="10" y="198">age · sex · weight and height (BMI) · cough duration · coughing blood · fever · night sweats ·</text>
+  <text class="d" x="10" y="212">weight loss · chest pain · breathlessness · TB before · smoking</text>
+  <line class="a" x1="536" y1="193" x2="550" y2="193"/>
+
+  <rect class="dsp" x="0" y="238" width="14" height="10" rx="2"/>
+  <text class="n" x="20" y="247">signal processing (same code in Python and JavaScript, tested to match)</text>
+  <rect class="cnn" x="360" y="238" width="14" height="10" rx="2"/>
+  <text class="n" x="380" y="247">neural network (ONNX)</text>
+  <rect class="lr" x="496" y="238" width="14" height="10" rx="2"/>
+  <text class="n" x="516" y="247">transparent statistics</text>
+  <text class="n" x="0" y="272">Everything runs on the phone with ONNX Runtime Web (WebAssembly), with no internet. The same model files run in Python</text>
+  <text class="n" x="0" y="286">for training checks, automated tests and the CODA benchmark container.</text>
+</svg>

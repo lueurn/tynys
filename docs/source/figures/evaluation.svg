@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 168" font-family="Inter, Arial, sans-serif" role="img" aria-label="Three evaluation designs: 5-fold cross-validation by person, leave-one-phone-out, and an external test in another country">
+  <defs>
+    <marker id="arrow4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+    <style>
+      .t { font-size: 11px; font-weight: 600; fill: #191919; }
+      .d { font-size: 9.5px; fill: #3c4043; }
+      .n { font-size: 9px; fill: #5f6368; }
+      .tr { fill: #0f766e; }
+      .te { fill: #f47230; }
+      .panel { fill: #ffffff; stroke: #d0d4d7; stroke-width: 1; }
+      .a { stroke: #5f6368; stroke-width: 1.3; fill: none; marker-end: url(#arrow4); }
+      .w { fill: #ffffff; }
+    </style>
+  </defs>
+
+  <!-- A: cross-validation -->
+  <rect class="panel" x="0" y="0" width="240" height="140" rx="8"/>
+  <text class="t" x="10" y="18">A · Cross-validation by person</text>
+  <g transform="translate(14,30)">
+    <text class="n" x="0" y="11">round 1</text><text class="n" x="0" y="27">round 2</text><text class="n" x="0" y="43">round 3</text><text class="n" x="0" y="59">round 4</text><text class="n" x="0" y="75">round 5</text>
+    <g transform="translate(48,0)">
+      <rect class="te" x="0" y="2" width="30" height="12" rx="2"/><rect class="tr" x="33" y="2" width="30" height="12" rx="2"/><rect class="tr" x="66" y="2" width="30" height="12" rx="2"/><rect class="tr" x="99" y="2" width="30" height="12" rx="2"/><rect class="tr" x="132" y="2" width="30" height="12" rx="2"/>
+      <rect class="tr" x="0" y="18" width="30" height="12" rx="2"/><rect class="te" x="33" y="18" width="30" height="12" rx="2"/><rect class="tr" x="66" y="18" width="30" height="12" rx="2"/><rect class="tr" x="99" y="18" width="30" height="12" rx="2"/><rect class="tr" x="132" y="18" width="30" height="12" rx="2"/>
+      <rect class="tr" x="0" y="34" width="30" height="12" rx="2"/><rect class="tr" x="33" y="34" width="30" height="12" rx="2"/><rect class="te" x="66" y="34" width="30" height="12" rx="2"/><rect class="tr" x="99" y="34" width="30" height="12" rx="2"/><rect class="tr" x="132" y="34" width="30" height="12" rx="2"/>
+      <rect class="tr" x="0" y="50" width="30" height="12" rx="2"/><rect class="tr" x="33" y="50" width="30" height="12" rx="2"/><rect class="tr" x="66" y="50" width="30" height="12" rx="2"/><rect class="te" x="99" y="50" width="30" height="12" rx="2"/><rect class="tr" x="132" y="50" width="30" height="12" rx="2"/>
+      <rect class="tr" x="0" y="66" width="30" height="12" rx="2"/><rect class="tr" x="33" y="66" width="30" height="12" rx="2"/><rect class="tr" x="66" y="66" width="30" height="12" rx="2"/><rect class="tr" x="99" y="66" width="30" height="12" rx="2"/><rect class="te" x="132" y="66" width="30" height="12" rx="2"/>
+    </g>
+  </g>
+  <text class="d" x="10" y="122">Each fifth of the people is tested once, by a</text>
+  <text class="d" x="10" y="135">model that never heard them (Zambia).</text>
+
+  <!-- B: leave one phone out -->
+  <rect class="panel" x="255" y="0" width="240" height="140" rx="8"/>
+  <text class="t" x="265" y="18">B · A phone it never heard</text>
+  <g transform="translate(270,30)">
+    <g>
+      <rect class="te" x="0" y="0" width="22" height="38" rx="4"/><text class="d" x="6" y="52">A</text>
+      <rect class="tr" x="30" y="0" width="22" height="38" rx="4"/><text class="d" x="36" y="52">B</text>
+      <rect class="tr" x="60" y="0" width="22" height="38" rx="4"/><text class="d" x="66" y="52">C</text>
+    </g>
+    <g transform="translate(110,0)">
+      <rect class="tr" x="0" y="0" width="22" height="38" rx="4"/><text class="d" x="6" y="52">A</text>
+      <rect class="te" x="30" y="0" width="22" height="38" rx="4"/><text class="d" x="36" y="52">B</text>
+      <rect class="tr" x="60" y="0" width="22" height="38" rx="4"/><text class="d" x="66" y="52">C</text>
+    </g>
+  </g>
+  <text class="n" x="270" y="98">… and the same with phone C as the test phone</text>
+  <text class="d" x="265" y="122">Train on two phones, test on the third:</text>
+  <text class="d" x="265" y="135">low-, mid- and high-tier phones (Zambia).</text>
+
+  <!-- C: external -->
+  <rect class="panel" x="510" y="0" width="240" height="140" rx="8"/>
+  <text class="t" x="520" y="18">C · Another country</text>
+  <rect class="tr" x="522" y="34" width="86" height="48" rx="6"/>
+  <text class="t w" x="532" y="54">Zambia</text>
+  <text class="d w" x="532" y="70">training</text>
+  <line class="a" x1="608" y1="58" x2="636" y2="58"/>
+  <rect class="te" x="638" y="34" width="100" height="48" rx="6"/>
+  <text class="t w" x="648" y="54">Kenya</text>
+  <text class="d w" x="648" y="70">testing only</text>
+  <text class="d" x="520" y="122">Other people, other clinics and three</text>
+  <text class="d" x="520" y="135">other microphones (TBscreen).</text>
+
+  <!-- legend -->
+  <rect class="tr" x="0" y="152" width="14" height="10" rx="2"/>
+  <text class="n" x="20" y="161">used for training</text>
+  <rect class="te" x="120" y="152" width="14" height="10" rx="2"/>
+  <text class="n" x="140" y="161">used only for testing</text>
+  <text class="n" x="270" y="161">All splits keep every person on one side, so no one is in training and testing at once.</text>
+</svg>
