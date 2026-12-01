@@ -45,20 +45,23 @@ tynys/
 
 Every command runs from the repository folder, inside the Python virtual
 environment (`source .venv/bin/activate`). Times are for a laptop CPU; an
-Apple-silicon Mac uses its GPU automatically.
+Apple-silicon Mac uses its GPU automatically. The code blocks contain only
+commands, so they can be pasted into the Terminal as they are: zsh, the Mac
+default, would pass a `# comment` to the command as an argument.
 
 ### 3.1 Cough detector ("is this sound a cough?")
 
 ```bash
-python scripts/fetch_detector_data.py      # ESC-50 subset + 4 Coswara days, about 860 MB
+python scripts/fetch_detector_data.py
 python -m tynys.adapters.public_cough esc50   --root data/raw/ESC-50-master --out data/clips/esc50 --per-class 12
 python -m tynys.adapters.public_cough coswara --root data/raw/coswara      --out data/clips/coswara
 python -m tynys.train_detector --data data/clips/esc50 data/clips/coswara --out runs/detector
 ```
 
-These are exactly the files behind the documented detector result: all 40
-ESC-50 coughs plus the first 12 files (by name) of each other class (628
-files), and the Coswara recordings of 18, 19 and 24 April and 5 May 2020.
+The first command downloads about 860 MB, exactly the files behind the
+documented detector result: all 40 ESC-50 coughs plus the first 12 files (by
+name) of each other class (628 files), and the Coswara recordings of 18, 19
+and 24 April and 5 May 2020.
 The detector is tested on a held-out part of these sounds (fold 0); its
 threshold is chosen on a separate validation part (fold 1) so that at most
 10 % of non-cough sounds are accepted, heard both clean and in a simulated
@@ -69,12 +72,18 @@ computer can differ in the last digit (floating-point order on CPU vs GPU).
 
 ### 3.2 TB data -> cough clips
 
+Zambia: download the metadata CSV and the audio folders of the 3 phones and
+the recorder into `data/raw/zambia`, then
+
 ```bash
-# Zambia (download the metadata CSV and the audio folders of the 3 phones and the recorder)
 python -m tynys.adapters.zambia --root data/raw/zambia --out data/clips/zambia \
     --detector runs/detector/detector.pt
+```
 
-# Kenya: only the tables and the raw coughs, about 2.5 GB of the 395 GB archive
+Kenya: only the tables and the raw coughs are needed, about 2.5 GB of the
+395 GB archive.
+
+```bash
 python scripts/fetch_tbscreen.py --list
 python scripts/fetch_tbscreen.py --get "*.csv" "*.md" "*.xlsx" "*/Audio_files/*.wav"
 python -m tynys.adapters.tbscreen --root data/raw/tbscreen --out data/clips/tbscreen_forced  --types Forced
@@ -100,13 +109,17 @@ same out-of-fold scores: cough only, questions only, cough + questions.
 
 ### 3.4 Robustness checks (the judges will ask about these)
 
+A phone the model has never seen: train on two phones, test on the third.
+
 ```bash
-# A phone the model has never seen: train on two phones, test on the third
 python -m tynys.train_tb --data data/clips/zambia --holdout 'device=Phone A' --out runs/tb_xdev_phoneA
 python -m tynys.train_tb --data data/clips/zambia --holdout 'device=Phone B' --out runs/tb_xdev_phoneB
 python -m tynys.train_tb --data data/clips/zambia --holdout 'device=Phone C' --out runs/tb_xdev_phoneC
+```
 
-# Another country and other microphones: train on Zambia, test on Kenya
+Another country and other microphones: train on Zambia, test on Kenya.
+
+```bash
 python -m tynys.train_tb --data data/clips/zambia --test data/clips/tbscreen_forced --out runs/tb_external
 ```
 
@@ -115,12 +128,16 @@ python -m tynys.train_tb --data data/clips/zambia --test data/clips/tbscreen_for
 ```bash
 python -m tynys.export --detector runs/detector/detector.pt --tb runs/tb_cv/tb_cough.pt \
     --fusion runs/fusion --app app/models
-python -m tynys.report --runs runs --out docs     # -> docs/results.json, docs/figures/roc.svg
-node scripts/build_docs.mjs                       # -> docs/Tynys_Documentation.pdf
-node scripts/screenshots.mjs en kk ru             # new screenshots with the real model
-python -m pytest && npm test && npm run test:e2e  # everything still passes
+python -m tynys.report --runs runs --out docs
+node scripts/build_docs.mjs
+node scripts/screenshots.mjs en kk ru
+python -m pytest && npm test && npm run test:e2e
 ```
 
+`tynys.report` writes `docs/results.json` and `docs/figures/roc.svg`,
+`build_docs.mjs` writes `docs/Tynys_Documentation.pdf`, `screenshots.mjs`
+takes new screenshots with the real model, and the last line checks that
+everything still passes.
 `tynys.export` checks every ONNX file against PyTorch before writing it.
 `tynys.report` refuses to mark synthetic runs as results, and
 `build_docs.mjs` prints "PENDING" for every number that has not been measured.

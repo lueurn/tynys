@@ -63,14 +63,15 @@ answers to questions (age, sex, BMI, cough duration, blood, fever, night sweats,
 
 ## Try it
 
-**On a laptop** (Node.js 20 or newer):
+**On a laptop** (Node.js 20 or newer), from the repository folder:
 
 ```bash
-node scripts/serve.mjs          # then open http://localhost:8080
+node scripts/serve.mjs
 ```
 
-Use "Analyse a sample recording" if there is no microphone. After the first
-visit the app also works with the network switched off.
+Then open <http://localhost:8080>. Use "Analyse a sample recording" if there
+is no microphone. After the first visit the app also works with the network
+switched off.
 
 **On a phone**: open <https://lueurn.github.io/tynys/> and choose "Add to
 Home screen"; it then starts like an installed app and works offline. This
@@ -83,9 +84,10 @@ GitHub Actions (the repository must be public on a free GitHub account).
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-bash scripts/demo_pipeline.sh      # whole pipeline on synthetic data, about 1 minute
+bash scripts/demo_pipeline.sh
 ```
 
+The last command runs the whole pipeline on synthetic data in about a minute.
 The real training (open datasets from Zambia and Kenya, cough detector from
 ESC-50 and Coswara) is described step by step in **[docs/DATA.md](docs/DATA.md)**.
 After training, `python -m tynys.report` collects every measured number into
@@ -112,13 +114,16 @@ model 0.83; none reached the WHO triage target.
 ## Tests
 
 ```bash
-python -m pytest                     # 70 tests: signal processing, models, metrics, adapters, downloads, export, report
+python -m pytest
 npm install && npx playwright install chromium
-npm test                             # 18 JavaScript unit tests
-npm run test:e2e                     # the real app in Chromium: offline mode, browser = Python
+npm test
+npm run test:e2e
 ```
 
-`tests/test_js_parity.py` runs the same recordings through Python and
+`python -m pytest` runs 70 tests (signal processing, models, metrics,
+adapters, downloads, export, report), `npm test` runs 18 JavaScript unit tests
+and `npm run test:e2e` runs the real app in Chromium (offline mode, browser =
+Python). `tests/test_js_parity.py` runs the same recordings through Python and
 JavaScript and requires the same answer. GitHub Actions runs everything on
 every push (`.github/workflows/tests.yml`).
 
