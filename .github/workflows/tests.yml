@@ -1,0 +1,39 @@
+# Runs every test on each push: Python pipeline, JavaScript app, and the
+# whole app in a real browser (Chromium) with a simulated microphone.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python packages (CPU-only PyTorch, smaller download)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Python tests (signal processing, models, metrics, adapters, Python = JavaScript parity)
+        run: python -m pytest
+
+      - name: JavaScript unit tests
+        run: node --test "tests/js/*.test.mjs"
+
+      - name: Browser tests (app under its security policy, offline mode, browser = Python)
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          PYTHON=python node tests/e2e/app.e2e.mjs
