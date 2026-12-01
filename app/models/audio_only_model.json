@@ -1,0 +1,24 @@
+{
+  "features": [
+    "audio_score"
+  ],
+  "median": {
+    "audio_score": -0.20064714029431344
+  },
+  "mean": {
+    "audio_score": -0.11565171507187189
+  },
+  "std": {
+    "audio_score": 0.35329611818978784
+  },
+  "coef": {
+    "audio_score": 0.05679907919319156
+  },
+  "intercept": -0.7890391626050707,
+  "threshold_logit": -0.7860445796536134,
+  "high_risk_logit": -0.7792676409952672,
+  "regularisation_C": 0.001,
+  "oof_sensitivity": 0.9,
+  "oof_specificity": 0.8,
+  "n_sessions": 160
+}

@@ -1,0 +1,47 @@
+{
+  "model_version": "0.1.0",
+  "exported_utc": "2026-12-01 07:44",
+  "note": "TB model: SYNTHETIC DEMO, its results are meaningless. Cough detector: trained on ESC-50 + Coswara.",
+  "signal": {
+    "SAMPLE_RATE": 16000,
+    "CLIP_SAMPLES": 8000,
+    "PRE_ROLL_SAMPLES": 800,
+    "RESAMPLE_HALF_WIDTH": 16,
+    "RESAMPLE_ROLLOFF": 0.95,
+    "FRAME_SAMPLES": 400,
+    "HOP_SAMPLES": 160,
+    "NOISE_PERCENTILE": 20,
+    "ONSET_DB_ABOVE_NOISE": 15.0,
+    "ABSOLUTE_MIN_DB": -55.0,
+    "MERGE_GAP_FRAMES": 10,
+    "MIN_EVENT_FRAMES": 5,
+    "MIN_ONSET_DISTANCE_FRAMES": 25,
+    "CLIP_LEVEL": 0.99,
+    "MAX_CLIPPED_FRACTION": 0.01,
+    "MIN_VALID_COUGHS": 3,
+    "MAX_COUGHS_PER_SESSION": 10,
+    "MAX_RECORDING_SECONDS": 20,
+    "QUIET_SECONDS": 1.0,
+    "TARGET_COUGHS": 5,
+    "STOP_AFTER_LAST_SECONDS": 0.8,
+    "MIN_ANSWERED_FRACTION": 0.75
+  },
+  "detector": {
+    "file": "cough_detector.onnx",
+    "threshold_logit": 3.5654163360595703,
+    "parity_max_abs_diff": 9.775161743164062e-06,
+    "trained_on": [
+      "esc50",
+      "coswara"
+    ]
+  },
+  "tb_model": {
+    "file": "tb_cough.onnx",
+    "parity_max_abs_diff": 1.3828277587890625e-05,
+    "trained_on": [
+      "synthetic_tb"
+    ]
+  },
+  "fusion": "fusion_model.json",
+  "audio_only": "audio_only_model.json"
+}

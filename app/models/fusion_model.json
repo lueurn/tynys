@@ -1,0 +1,64 @@
+{
+  "features": [
+    "age",
+    "sex_male",
+    "bmi",
+    "cough_weeks",
+    "haemoptysis",
+    "fever",
+    "night_sweats",
+    "weight_loss",
+    "audio_score"
+  ],
+  "median": {
+    "age": 50.0,
+    "sex_male": 1.0,
+    "bmi": 21.937617482874863,
+    "cough_weeks": 1.5,
+    "haemoptysis": 0.0,
+    "fever": 0.0,
+    "night_sweats": 0.0,
+    "weight_loss": 0.0,
+    "audio_score": -0.20064714029431344
+  },
+  "mean": {
+    "age": 48.9125,
+    "sex_male": 0.5625,
+    "bmi": 21.306952892119476,
+    "cough_weeks": 2.8125,
+    "haemoptysis": 0.1125,
+    "fever": 0.3125,
+    "night_sweats": 0.325,
+    "weight_loss": 0.4125,
+    "audio_score": -0.11565171507187189
+  },
+  "std": {
+    "age": 18.89986359077758,
+    "sex_male": 0.49607837082461076,
+    "bmi": 3.113637313775001,
+    "cough_weeks": 2.1218726988205487,
+    "haemoptysis": 0.31598061649411346,
+    "fever": 0.46351240544347894,
+    "night_sweats": 0.4683748498798799,
+    "weight_loss": 0.4922842166878804,
+    "audio_score": 0.35329611818978784
+  },
+  "coef": {
+    "age": 0.024697744914230813,
+    "sex_male": -0.05561758237575832,
+    "bmi": -0.3239738115472187,
+    "cough_weeks": -0.1366437811838044,
+    "haemoptysis": 0.19254382015520602,
+    "fever": 0.27377382883370643,
+    "night_sweats": 0.48930989016424636,
+    "weight_loss": 0.464943666597319,
+    "audio_score": 1.03433887906853
+  },
+  "intercept": -1.1786618036773868,
+  "threshold_logit": -0.7822987862147807,
+  "high_risk_logit": -0.7579698665583021,
+  "regularisation_C": 0.0657933224657568,
+  "oof_sensitivity": 0.9,
+  "oof_specificity": 0.8636363636363636,
+  "n_sessions": 160
+}

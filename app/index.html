@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Privacy by design: this page may only load files from its own origin and
+       cannot send data to any other site (connect-src 'self'). WebAssembly
+       needs 'wasm-unsafe-eval'. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Tynys: offline cough-based tuberculosis triage for primary health care.">
+  <title>Tynys</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/ort/ort.wasm.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <div>
+        <div class="brand-name">Tynys</div>
+        <div class="brand-tag" data-i18n="app_tagline"></div>
+      </div>
+    </div>
+    <label class="lang">
+      <span class="sr-only" data-i18n="lang_label"></span>
+      <select id="lang"></select>
+    </label>
+  </header>
+
+  <div id="demo-banner" class="banner" role="note" hidden>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Zm0 6v5m0 3v.5"/></svg>
+    <span data-i18n="demo_banner"></span>
+  </div>
+
+  <noscript><p class="banner">Tynys needs JavaScript.</p></noscript>
+
+  <main id="main">
+    <!-- ============================== HOME ============================== -->
+    <section id="screen-home" class="screen">
+      <h1 tabindex="-1" data-i18n="home_title"></h1>
+      <p class="lead" data-i18n="home_lead"></p>
+      <ol class="steps">
+        <li><span class="num">1</span><span data-i18n="step_consent"></span></li>
+        <li><span class="num">2</span><span data-i18n="step_questions"></span></li>
+        <li><span class="num">3</span><span data-i18n="step_coughs"></span></li>
+      </ol>
+      <p id="model-status" class="status" aria-live="polite"></p>
+      <button id="btn-new" class="btn btn-primary btn-big" disabled data-i18n="btn_new"></button>
+      <div class="row">
+        <button id="btn-sample" class="btn btn-secondary" hidden disabled data-i18n="btn_sample"></button>
+        <button id="btn-file" class="btn btn-secondary" disabled data-i18n="btn_file"></button>
+      </div>
+      <nav class="row nav-links">
+        <button id="btn-log" class="btn btn-link" data-i18n="btn_log"></button>
+        <button id="btn-about" class="btn btn-link" data-i18n="btn_about"></button>
+      </nav>
+      <p id="offline-status" class="status small" hidden data-i18n="offline_ready"></p>
+      <input id="file-input" type="file" accept="audio/*,.wav" hidden>
+    </section>
+
+    <!-- ============================= CONSENT ============================ -->
+    <section id="screen-consent" class="screen" hidden>
+      <h2 tabindex="-1" data-i18n="consent_title"></h2>
+      <div class="card">
+        <p data-i18n="consent_text"></p>
+      </div>
+      <div class="card card-note">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/></svg>
+        <p data-i18n="consent_infection"></p>
+      </div>
+      <label class="check">
+        <input id="consent-check" type="checkbox">
+        <span data-i18n="consent_check"></span>
+      </label>
+      <div class="row">
+        <button class="btn btn-secondary" data-go="home" data-i18n="btn_back"></button>
+        <button id="btn-consent-next" class="btn btn-primary" disabled data-i18n="btn_next"></button>
+      </div>
+    </section>
+
+    <!-- ============================ QUESTIONS =========================== -->
+    <section id="screen-questions" class="screen" hidden>
+      <h2 tabindex="-1" data-i18n="q_title"></h2>
+      <p class="hint" data-i18n="q_hint"></p>
+      <form id="questions" novalidate></form>
+      <div class="sticky-footer">
+        <p id="q-progress" class="status small" aria-live="polite"></p>
+        <p id="q-model" class="status small"></p>
+        <div class="row">
+          <button id="btn-skip" class="btn btn-secondary" data-i18n="btn_skip"></button>
+          <button id="btn-q-next" class="btn btn-primary" data-i18n="btn_to_recording"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ RECORDING =========================== -->
+    <section id="screen-record" class="screen" hidden>
+      <h2 tabindex="-1" data-i18n="rec_title"></h2>
+      <p class="hint" data-i18n="rec_instr"></p>
+      <div class="recorder">
+        <button id="btn-rec" class="rec-button" data-i18n-aria="btn_start_rec">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+        </button>
+        <p id="rec-phase" class="rec-phase" aria-live="assertive" data-i18n="rec_ready"></p>
+        <div id="rec-dots" class="dots" aria-hidden="true"></div>
+        <p id="rec-counter" class="status" aria-live="polite"></p>
+        <div class="meter" role="meter" aria-valuemin="-60" aria-valuemax="0" data-i18n-aria="rec_level">
+          <div id="meter-fill" class="meter-fill"></div>
+        </div>
+        <p id="rec-time" class="status small"></p>
+      </div>
+      <div class="row">
+        <button id="btn-rec-cancel" class="btn btn-secondary" data-i18n="btn_cancel"></button>
+        <button id="btn-rec-stop" class="btn btn-primary" hidden data-i18n="btn_stop"></button>
+      </div>
+      <p id="rec-error" class="error-text" role="alert" hidden></p>
+      <button id="btn-rec-file" class="btn btn-link" data-i18n="btn_file"></button>
+    </section>
+
+    <!-- ============================ ANALYSING =========================== -->
+    <section id="screen-analysing" class="screen" hidden>
+      <h2 tabindex="-1" data-i18n="an_title"></h2>
+      <ol id="an-steps" class="an-steps">
+        <li data-step="find"><span class="tick" aria-hidden="true"></span><span data-i18n="an_find"></span></li>
+        <li data-step="detect"><span class="tick" aria-hidden="true"></span><span data-i18n="an_detect"></span></li>
+        <li data-step="tb"><span class="tick" aria-hidden="true"></span><span data-i18n="an_tb"></span></li>
+        <li data-step="risk"><span class="tick" aria-hidden="true"></span><span data-i18n="an_risk"></span></li>
+      </ol>
+    </section>
+
+    <!-- ============================== RESULT ============================ -->
+    <section id="screen-result" class="screen" hidden>
+      <div id="result-card" class="result-card">
+        <div class="result-head">
+          <span id="result-icon" class="result-icon" aria-hidden="true"></span>
+          <h2 id="result-title" tabindex="-1"></h2>
+        </div>
+        <p id="result-advice" class="result-advice"></p>
+        <p class="small" data-i18n="not_diagnosis"></p>
+      </div>
+
+      <figure class="gauge-wrap">
+        <div id="gauge" class="gauge"></div>
+        <figcaption class="small" data-i18n="gauge_caption"></figcaption>
+      </figure>
+
+      <h3 data-i18n="why_title"></h3>
+      <ul id="reasons" class="reasons"></ul>
+      <p id="result-meta" class="status small"></p>
+
+      <div class="row">
+        <button id="btn-again" class="btn btn-secondary" data-i18n="btn_record_again"></button>
+        <button id="btn-next-patient" class="btn btn-primary" data-i18n="btn_new"></button>
+      </div>
+
+      <details id="details" class="details">
+        <summary data-i18n="btn_details"></summary>
+        <div id="details-body"></div>
+      </details>
+    </section>
+
+    <!-- ============================== ERROR ============================= -->
+    <section id="screen-error" class="screen" hidden>
+      <div class="result-card level-error">
+        <div class="result-head">
+          <span class="result-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Zm0 6v5m0 3v.5"/></svg>
+          </span>
+          <h2 tabindex="-1" data-i18n="err_title"></h2>
+        </div>
+        <p id="error-text"></p>
+      </div>
+      <div id="error-details"></div>
+      <div class="row">
+        <button class="btn btn-secondary" data-go="home" data-i18n="btn_home"></button>
+        <button id="btn-error-again" class="btn btn-primary" data-i18n="btn_record_again"></button>
+      </div>
+    </section>
+
+    <!-- =============================== LOG ============================== -->
+    <section id="screen-log" class="screen" hidden>
+      <h2 tabindex="-1" data-i18n="log_title"></h2>
+      <p class="hint" data-i18n="log_privacy"></p>
+      <p id="log-summary" class="status"></p>
+      <div class="table-wrap"><table id="log-table" class="table"></table></div>
+      <div class="row">
+        <button id="btn-log-export" class="btn btn-secondary" data-i18n="btn_export_csv"></button>
+        <button id="btn-log-clear" class="btn btn-secondary" data-i18n="btn_clear"></button>
+      </div>
+      <button class="btn btn-link" data-go="home" data-i18n="btn_home"></button>
+    </section>
+
+    <!-- ============================== ABOUT ============================= -->
+    <section id="screen-about" class="screen" hidden>
+      <h2 tabindex="-1" data-i18n="about_title"></h2>
+      <p data-i18n="about_what"></p>
+      <p data-i18n="about_privacy"></p>
+      <h3 data-i18n="about_models"></h3>
+      <dl id="about-models" class="facts stacked"></dl>
+      <h3 data-i18n="about_credits"></h3>
+      <p class="small" data-i18n="about_credits_text"></p>
+      <button class="btn btn-link" data-go="home" data-i18n="btn_home"></button>
+    </section>
+  </main>
+</body>
+</html>
