@@ -1,0 +1,19 @@
+{
+  "name": "tynys",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline cough-based tuberculosis triage app (research prototype)",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test \"tests/js/*.test.mjs\"",
+    "test:e2e": "node tests/e2e/app.e2e.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "docs": "node scripts/build_docs.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
