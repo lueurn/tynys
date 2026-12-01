@@ -1,0 +1,18 @@
+# Python packages for training, evaluation and tests (Python 3.11 - 3.13).
+# Tested with the versions in brackets (December 2026).
+#
+#   python -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.txt
+#
+# The phone app itself needs NONE of this: it runs in the browser with
+# ONNX Runtime Web (app/vendor/ort).
+numpy>=2.0            # [2.5.5]  arrays
+pandas>=2.2           # [3.1.2]  tables (metadata, results)
+soundfile>=0.12       # [0.14.0] reading/writing WAV, FLAC, OGG
+torch>=2.9            # [2.15.0] training the neural networks (CPU or Apple MPS is enough)
+onnx>=1.17            # [1.23.2] model file format used by the app
+onnxscript>=0.5       # [0.7.2]  needed by torch.onnx.export
+onnxruntime>=1.20     # [1.32.0] runs the exported models (parity check, CODA container)
+scikit-learn>=1.5     # [1.9.1]  logistic regression (questions + cough score)
+matplotlib>=3.8       # [3.11.2] ROC figure for the documentation
+pytest>=8             # [9.2.0]  tests

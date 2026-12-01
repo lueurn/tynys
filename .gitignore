@@ -1,0 +1,29 @@
+# Datasets and training outputs are NEVER committed: the audio belongs to the
+# study participants and its licences do not allow re-publishing it.
+data/
+runs/
+*.pt
+*.part
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+
+# Local outputs of tests and scripts
+test_input/
+test_output/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# temporary file of scripts/build_docs.mjs
+docs/source/_assembled.html

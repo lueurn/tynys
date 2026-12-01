@@ -1,0 +1,11 @@
+[project]
+name = "tynys"
+version = "0.1.0"
+description = "Offline cough-based tuberculosis triage for rural primary care (research prototype)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
