@@ -100,7 +100,7 @@ After training, `python -m tynys.report` collects every measured number into
 | Unseen phone (train on 2 phones, test on the 3rd) | Zambia | PENDING |
 | Other country (train Zambia, test Kenya) | TBscreen | PENDING |
 | Browser = Python (same recording) | demo recording | identical events; logits differ by < 2·10⁻⁶ |
-| Analysis time on the device | headless Chromium, laptop CPU | 0.55 s for 5 coughs |
+| Analysis time for 5 coughs | headless Chromium on a cloud test computer (not yet on a phone) | 0.55 s |
 
 For comparison: in the CODA TB DREAM Challenge (2,143 people, 7 countries) the
 best cough-only models reached AUROC 0.69–0.74 and the best cough + clinical
@@ -109,7 +109,7 @@ model 0.83; none reached the WHO triage target.
 ## Tests
 
 ```bash
-python -m pytest                     # 60 tests: signal processing, models, metrics, adapters, export, report
+python -m pytest                     # 64 tests: signal processing, models, metrics, adapters, downloads, export, report
 npm install && npx playwright install chromium
 npm test                             # 18 JavaScript unit tests
 npm run test:e2e                     # the real app in Chromium: offline mode, browser = Python
@@ -128,7 +128,7 @@ every push (`.github/workflows/tests.yml`).
 | `app/` | the phone app (HTML/CSS/JavaScript, no framework, no build step), models, service worker |
 | `app/vendor/ort/` | ONNX Runtime Web 1.31.1 (MIT), so the app runs offline |
 | `tests/` | Python, JavaScript and browser tests |
-| `scripts/` | demo pipeline, TBscreen partial downloader, local server, screenshots, PDF builder |
+| `scripts/` | demo pipeline, cough-detector data and TBscreen downloaders, local server, screenshots, PDF builder |
 | `docker/coda/` | container for the CODA TB DREAM benchmark (submitted by an adult, see its README) |
 | `docs/` | documentation, data recipe, model card, consent form, screenshots |
 

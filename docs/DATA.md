@@ -36,7 +36,7 @@ tynys/
   data/raw/zambia/        the Kaggle download (metadata CSV + audio folders)
   data/raw/tbscreen/      written by scripts/fetch_tbscreen.py
   data/raw/ESC-50-master/ unzipped ESC-50
-  data/raw/coswara/       extracted Coswara folders
+  data/raw/coswara/       extracted Coswara folders (the split .tar.gz parts stay in data/raw/coswara_parts/)
   data/clips/<name>/      0.5-second cough clips made by the adapters (clips.npy + clips.csv)
   runs/<name>/            trained models and their measured results
 ```
@@ -50,14 +50,19 @@ Apple-silicon Mac uses its GPU automatically.
 ### 3.1 Cough detector ("is this sound a cough?")
 
 ```bash
-python -m tynys.adapters.public_cough esc50   --root data/raw/ESC-50-master --out data/clips/esc50
+python scripts/fetch_detector_data.py      # ESC-50 subset + 4 Coswara days, about 860 MB
+python -m tynys.adapters.public_cough esc50   --root data/raw/ESC-50-master --out data/clips/esc50 --per-class 12
 python -m tynys.adapters.public_cough coswara --root data/raw/coswara      --out data/clips/coswara
 python -m tynys.train_detector --data data/clips/esc50 data/clips/coswara --out runs/detector
 ```
 
+These are exactly the files behind the documented detector result: all 40
+ESC-50 coughs plus the first 12 files (by name) of each other class (628
+files), and the Coswara recordings of 18, 19 and 24 April and 5 May 2020.
 The detector is tested on a held-out part of these sounds (fold 0); its
 threshold is chosen on a separate validation part (fold 1) so that at most
-2 % of non-cough sounds are accepted.
+2 % of non-cough sounds are accepted. A rerun on another computer can differ
+in the last digit (floating-point order on CPU vs GPU).
 
 ### 3.2 TB data -> cough clips
 

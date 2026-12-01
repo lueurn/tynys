@@ -16,9 +16,13 @@ Every file goes through the same event finder as the app; each event becomes
 one 0.5 s clip labelled 1 (cough) or 0 (not a cough).
 
 Usage:
-    python -m tynys.adapters.public_cough esc50   --root data/raw/ESC-50-master --out data/clips/esc50
+    python -m tynys.adapters.public_cough esc50   --root data/raw/ESC-50-master --out data/clips/esc50 --per-class 12
     python -m tynys.adapters.public_cough coswara --root data/raw/coswara      --out data/clips/coswara
     python -m tynys.adapters.public_cough coughvid --root data/raw/coughvid    --out data/clips/coughvid
+
+The documented detector (docs/results.json) used `--per-class 12`: all 40 ESC-50
+coughs plus the first 12 files (by name) of every other class = 628 files.
+`scripts/fetch_detector_data.py` downloads exactly these files.
 """
 from __future__ import annotations
 
@@ -56,8 +60,27 @@ def add(store, clips, label, group, source):
                               "source": source, "dataset": source.split(":")[0]})
 
 
-def esc50(root: Path, store):
-    meta = pd.read_csv(root / "meta" / "esc50.csv")
+def esc50_selection(meta: pd.DataFrame, per_class: int | None = None) -> pd.DataFrame:
+    """Which ESC-50 files to use.
+
+    per_class=None -> all 2,000 files. per_class=N -> every "coughing" file plus
+    the first N files (sorted by file name) of each other class. The rows keep
+    the order of the metadata table, so the same files always give the same clips.
+    """
+    if per_class is None:
+        return meta
+    keep = set(meta.loc[meta["category"] == "coughing", "filename"])
+    for _, group in meta[meta["category"] != "coughing"].groupby("category"):
+        keep.update(group.sort_values("filename")["filename"].head(per_class))
+    return meta[meta["filename"].isin(keep)]
+
+
+def esc50(root: Path, store, per_class: int | None = None):
+    meta = esc50_selection(pd.read_csv(root / "meta" / "esc50.csv"), per_class)
+    missing = [f for f in meta["filename"] if not (root / "audio" / f).is_file()]
+    if missing:
+        raise SystemExit(f"{len(missing)} ESC-50 audio files are missing (first: {missing[0]}). "
+                         "Download them, or add --per-class 12 if you used scripts/fetch_detector_data.py.")
     for _, r in meta.iterrows():
         label = 1 if r["category"] == "coughing" else 0
         clips = clips_from_file(root / "audio" / r["filename"])
@@ -110,11 +133,13 @@ def main(argv=None):
     ap.add_argument("--root", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--max-people", type=int, default=None, help="Coswara: use only the first N people")
+    ap.add_argument("--per-class", type=int, default=None,
+                    help="ESC-50: all coughs + the first N files of every other class (documented run: 12)")
     args = ap.parse_args(argv)
     store = {"clips": [], "rows": []}
     root = Path(args.root)
     if args.dataset == "esc50":
-        esc50(root, store)
+        esc50(root, store, args.per_class)
     elif args.dataset == "coswara":
         coswara(root, store, args.max_people)
     else:
