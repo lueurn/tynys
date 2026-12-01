@@ -38,3 +38,72 @@ def test_augment_keeps_length_and_is_finite():
     for _ in range(20):
         y = augment(x, rng)
         assert y.shape == x.shape and np.all(np.isfinite(y))
+
+
+def test_background_noise_has_the_requested_snr():
+    from tynys.data import add_background, loudest_frame_power
+    rng = np.random.default_rng(1)
+    x = np.zeros(C.CLIP_SAMPLES, np.float32)
+    x[1000:3000] = rng.standard_normal(2000) * 0.3           # a 125 ms "cough burst"
+    for snr in (5.0, 20.0, 40.0):
+        y = add_background(x, rng, snr, colour=1.0, hum=False)
+        noise = y - x
+        measured = 10 * np.log10(loudest_frame_power(x) / np.mean(noise.astype(np.float64) ** 2))
+        assert abs(measured - snr) < 0.01
+
+
+def test_background_can_be_a_real_sound():
+    from tynys import data
+    rng = np.random.default_rng(2)
+    x = (rng.standard_normal(C.CLIP_SAMPLES) * 0.1).astype(np.float32)
+    sound = np.sin(np.arange(C.CLIP_SAMPLES) * 0.3).astype(np.float32)
+    old = C.AUG_SOUND_PROB
+    try:
+        C.AUG_SOUND_PROB = 1.0                                # always pick the sound
+        y = data.add_background(x, rng, 10.0, sounds=sound[None, :])
+    finally:
+        C.AUG_SOUND_PROB = old
+    residual = (y - x).astype(np.float64)
+    assert abs(np.corrcoef(residual, sound)[0, 1]) > 0.999   # the background IS that sound
+
+
+def test_room_impulse_response_has_direct_sound_and_decaying_echo():
+    from tynys.data import room_impulse_response
+    rng = np.random.default_rng(3)
+    h = room_impulse_response(rng, rt60=0.5, drr_db=3.0)
+    assert h[0] == 1.0 and len(h) == int(C.SAMPLE_RATE * 0.5 * 1.2)
+    echo = h[1:]
+    drr = 10 * np.log10(1.0 / np.sum(echo ** 2))
+    assert abs(drr - 3.0) < 1e-6                             # direct-to-echo ratio as asked
+    early, late = echo[:2000], echo[-2000:]
+    assert np.mean(early ** 2) > 100 * np.mean(late ** 2)    # the echo fades
+
+
+def test_reverb_keeps_length_and_adds_a_tail():
+    from tynys.data import add_reverb, room_impulse_response
+    rng = np.random.default_rng(4)
+    x = np.zeros(C.CLIP_SAMPLES, np.float32)
+    x[100] = 1.0                                             # one click
+    y = add_reverb(x, room_impulse_response(rng, 0.3, 0.0))
+    assert y.shape == x.shape
+    assert abs(y[100] - 1.0) < 1e-5 and np.abs(y[:100]).max() < 1e-5   # direct sound, nothing before it
+    assert np.abs(y[2000:]).max() > 1e-4                     # echo long after the click
+
+
+def test_simulated_conditions_are_reproducible():
+    from tynys.data import TEST_CONDITIONS, simulate_condition
+    rng = np.random.default_rng(5)
+    clips = (rng.standard_normal((3, C.CLIP_SAMPLES)) * 0.1).astype(np.float32)
+    for condition in TEST_CONDITIONS.values():
+        a = simulate_condition(clips, seed=9, **condition)
+        b = simulate_condition(clips, seed=9, **condition)
+        assert a.shape == clips.shape and np.array_equal(a, b)
+    assert np.array_equal(simulate_condition(clips, seed=9), clips)   # "clean" changes nothing
+
+
+def test_session_success_is_binomial():
+    from tynys.train_detector import session_success, threshold_for_false_accept
+    assert session_success(1.0) == 1.0 and session_success(0.0) == 0.0
+    assert abs(session_success(0.5) - 0.5) < 1e-12           # 3 of 5 with a fair coin
+    scores = np.arange(100, dtype=float)                     # 0..99
+    assert threshold_for_false_accept(scores, 0.10) == 89.0  # 10 of 100 lie above 89

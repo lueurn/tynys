@@ -40,7 +40,7 @@
     trained on open clinical data from Zambia and Kenya, and combines this score with routine questions in a
     transparent logistic regression that shows why it decided. The decision threshold targets the WHO
     minimum of 90&nbsp;% sensitivity. Both networks run on the phone; the browser reproduces our Python
-    reference to within 2·10<sup>−6</sup>. On people never seen in training, cough plus questions reached
+    reference to within 4·10<sup>−5</sup>. On people never seen in training, cough plus questions reached
     AUROC <span data-r="variants_per_participant/fusion/auroc" data-f="auc"></span>. Tynys speaks Kazakh,
     Russian and English, sends no data and is a research prototype, not a medical device.</p>
   </div>
@@ -53,7 +53,7 @@
     <div><span>Video</span> <span class="todo">youtu.be/…</span></div>
     <div><span>Try the app</span> <a href="https://lueurn.github.io/tynys/">lueurn.github.io/tynys</a></div>
   </div>
-  <div class="notice">Version 0.1 · built <span data-r="build/date"></span>. Every accuracy number in this
+  <div class="notice">Version 0.2 · built <span data-r="build/date"></span>. Every accuracy number in this
   document is inserted by the code from held-out data (<span class="mono">python -m tynys.report</span>);
   a <span class="pending">PENDING</span> mark means the number has not been measured yet.</div>
 </section>
@@ -166,8 +166,9 @@
       the quietest 20&nbsp;% of frames and marks every sound at least 15&nbsp;dB louder as an <i>event</i>.
       Each event becomes a 0.5&nbsp;s clip that starts 50&nbsp;ms before the onset.</p>
       <p>The <b>cough detector</b>, a neural network, then rejects clips that are not coughs: speech,
-      breathing, a door, a clap. Its threshold is chosen on separate validation sounds so that at most
-      2&nbsp;% of non-cough sounds pass. Fewer than 3 accepted coughs means “record again”.</p>
+      breathing, a door, a clap. Its threshold is chosen on separate validation sounds, heard both clean
+      and in a simulated room, so that at most <span data-r="detector/false_accept_target" data-f="pct"></span>
+      of non-cough sounds pass (Section 5.2 explains why). Fewer than 3 accepted coughs means “record again”.</p>
       <p>In Figure 4, event 1 (a breath before the first cough) is ignored; events 2–5 are real coughs and
       go on to the TB model.</p>
     </div>
@@ -273,11 +274,11 @@
   <h3 style="margin-top:2px">5.1 Engineering checks (measured)</h3>
   <table class="compact">
     <tr><th style="width:40%">Check</th><th>Result</th></tr>
-    <tr><td>Same recording, browser vs Python reference</td><td class="measured">identical events; network outputs differ by &lt; 2·10<sup>−6</sup>, final risk by &lt; 10<sup>−7</sup></td></tr>
+    <tr><td>Same recording, browser vs Python reference</td><td class="measured">identical events; network outputs differ by &lt; 4·10<sup>−5</sup>, final risk by &lt; 10<sup>−7</sup></td></tr>
     <tr><td>Analysis time for 5 coughs</td><td><span class="measured">0.55 s</span> in headless Chromium on a cloud test computer; on a budget Android phone: <span data-r="device/phone_seconds" data-f="s"></span></td></tr>
     <tr><td>Size on the phone</td><td class="measured">2 × 1.1 MB models + 15 MB inference engine, cached once</td></tr>
     <tr><td>Works with the network switched off</td><td class="measured">yes (automated browser test)</td></tr>
-    <tr><td>Automated tests</td><td class="measured">64 Python + 18 JavaScript + 4 browser tests, run on every change</td></tr>
+    <tr><td>Automated tests</td><td class="measured">70 Python + 18 JavaScript + 4 browser tests, run on every change</td></tr>
   </table>
   </div>
 
@@ -304,6 +305,49 @@
     </div>
   </div>
   <p data-hide-if="detector"><span class="pending">PENDING</span> Cough detector not trained yet.</p>
+
+  <div class="keep" data-show-if="detector/baseline">
+    <p><b>A field finding and its fix.</b> In the first test with a laptop in an ordinary room, version 0.1
+    of the detector accepted none of the coughs, so the app always asked to record again. A controlled
+    experiment showed why: v0.1 had been trained on clean recordings made close to the mouth, and room echo
+    or background noise pushed its scores below a very strict threshold (2&nbsp;% false accepts on clean
+    sounds). Version 0.2 adds random room echo, background noise and background sounds to every training clip,
+    and its threshold is set on sounds heard both clean and in a simulated room. Both versions were tested on
+    the same simulated conditions, using only the test people:</p>
+    <table class="compact">
+      <tr><th>Simulated condition</th><th class="num">v0.1 coughs accepted</th><th class="num">v0.1 result possible*</th><th class="num">v0.2 coughs accepted</th><th class="num">v0.2 result possible*</th></tr>
+      <tr><td>Clean, close to the mouth</td>
+        <td class="num"><span data-r="detector/baseline/robustness/clean/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/baseline/robustness/clean/session_success" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/robustness/clean/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><b><span data-r="detector/robustness/clean/session_success" data-f="pct"></span></b></td></tr>
+      <tr><td>Background noise 30&nbsp;dB below the cough</td>
+        <td class="num"><span data-r="detector/baseline/robustness/noise_30db/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/baseline/robustness/noise_30db/session_success" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/robustness/noise_30db/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><b><span data-r="detector/robustness/noise_30db/session_success" data-f="pct"></span></b></td></tr>
+      <tr><td>Background noise 20&nbsp;dB below the cough</td>
+        <td class="num"><span data-r="detector/baseline/robustness/noise_20db/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/baseline/robustness/noise_20db/session_success" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/robustness/noise_20db/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><b><span data-r="detector/robustness/noise_20db/session_success" data-f="pct"></span></b></td></tr>
+      <tr><td>Room with echo (0.6&nbsp;s), phone 0.5&nbsp;m away</td>
+        <td class="num"><span data-r="detector/baseline/robustness/medium_room/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/baseline/robustness/medium_room/session_success" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/robustness/medium_room/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><b><span data-r="detector/robustness/medium_room/session_success" data-f="pct"></span></b></td></tr>
+      <tr><td>Room with echo (0.4&nbsp;s) and noise (25&nbsp;dB)</td>
+        <td class="num"><span data-r="detector/baseline/robustness/room_and_noise/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/baseline/robustness/room_and_noise/session_success" data-f="pct"></span></td>
+        <td class="num"><span data-r="detector/robustness/room_and_noise/cough_acceptance_rate" data-f="pct"></span></td>
+        <td class="num"><b><span data-r="detector/robustness/room_and_noise/session_success" data-f="pct"></span></b></td></tr>
+    </table>
+    <p class="small">* Chance that at least 3 of 5 coughs are accepted, so that the app can give a result.
+    The price of v0.2: more non-cough sounds pass (<span data-r="detector/robustness/clean/false_accept_rate" data-f="pct"></span>
+    clean, <span data-r="detector/robustness/room_and_noise/false_accept_rate" data-f="pct"></span> in the noisy room);
+    a stray sound is only one of at least three clips whose TB scores are averaged. Simulated rooms do not
+    replace real ones: the usability test records real coughs on real phones.</p>
+  </div>
 
   <div class="keep">
   <h3>5.3 TB triage on people never seen in training</h3>
@@ -373,6 +417,7 @@
   </table>
   </div>
 
+  <div class="keep">
   <h2 style="margin-top:14px"><span class="num">6</span>Testing with health workers</h2>
   <p>Before any use with patients, we test whether health workers can use the app correctly. The protocol
   (<span class="mono">docs/forms/</span>, in Kazakh, Russian and English) asks 8–10 feldshers, nurses or
@@ -380,6 +425,7 @@
   language and repeat offline. We measure task success, time and the System Usability Scale (SUS, 0–100;
   68 is average). Participants are adults who sign a consent form; no audio and no personal health data are
   kept, and participants with a cough use the built-in sample instead of coughing.</p>
+  </div>
   <table class="compact">
     <tr><th>Measure</th><th class="num">Result</th></tr>
     <tr><td>Participants</td><td class="num"><span data-r="usability/n" data-f="int"></span></td></tr>

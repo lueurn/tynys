@@ -40,10 +40,12 @@ def predict_logits(model: TynysNet, clips: np.ndarray, device=None, batch=256) -
 
 def train_net(clips: np.ndarray, meta, epochs: int, val_clips=None, val_labels=None,
               lr=C.LEARNING_RATE, batch_size=C.BATCH_SIZE, seed=C.SEED,
-              device=None, log=print) -> tuple[TynysNet, list[dict]]:
+              device=None, log=print, background=None) -> tuple[TynysNet, list[dict]]:
     """Train a fresh TynysNet on `clips` with labels meta['label'].
 
     `meta` must contain participant_id and label (used for balanced sampling).
+    `background` (optional): non-cough clips mixed in as background sound
+    during augmentation (the cough detector uses its training non-coughs).
     If validation data is given, the clip-level AUROC is printed after every
     epoch - for monitoring only, it is NOT used to pick the epoch (that would
     leak information from the test people into the model).
@@ -52,7 +54,7 @@ def train_net(clips: np.ndarray, meta, epochs: int, val_clips=None, val_labels=N
     device = device or pick_device()
     model = TynysNet().to(device)
     labels = meta["label"].to_numpy().astype(np.float32)
-    dataset = ClipDataset(clips, labels, train=True, seed=seed)
+    dataset = ClipDataset(clips, labels, train=True, seed=seed, sounds=background)
     weights = balanced_weights(meta)
     sampler = WeightedRandomSampler(torch.as_tensor(weights, dtype=torch.double),
                                     num_samples=len(dataset), replacement=True,
@@ -74,7 +76,7 @@ def train_net(clips: np.ndarray, meta, epochs: int, val_clips=None, val_labels=N
             loss.backward()
             optimiser.step()
             schedule.step()
-            total += float(loss) * len(x)
+            total += float(loss.detach()) * len(x)
             count += len(x)
         row = {"epoch": epoch, "train_loss": total / max(1, count), "seconds": time.time() - t0}
         if val_clips is not None and len(val_clips):

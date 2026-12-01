@@ -28,7 +28,7 @@ import torch
 from . import config as C
 from .training import load_checkpoint
 
-MODEL_VERSION = "0.1.0"
+MODEL_VERSION = "0.2.0"
 
 
 def export_onnx(checkpoint: str | Path, path: str | Path, check_clips: np.ndarray | None = None) -> dict:

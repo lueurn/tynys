@@ -61,8 +61,11 @@ ESC-50 coughs plus the first 12 files (by name) of each other class (628
 files), and the Coswara recordings of 18, 19 and 24 April and 5 May 2020.
 The detector is tested on a held-out part of these sounds (fold 0); its
 threshold is chosen on a separate validation part (fold 1) so that at most
-2 % of non-cough sounds are accepted. A rerun on another computer can differ
-in the last digit (floating-point order on CPU vs GPU).
+10 % of non-cough sounds are accepted, heard both clean and in a simulated
+room. Training adds room echo, background noise and background sounds to the
+clips (tynys/data.py, `augment`). Add `--compare runs/<old>/detector.pt` to
+test an older detector on the same simulated rooms. A rerun on another
+computer can differ in the last digit (floating-point order on CPU vs GPU).
 
 ### 3.2 TB data -> cough clips
 

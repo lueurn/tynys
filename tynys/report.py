@@ -170,8 +170,11 @@ def main(argv=None):
     if detector:
         results["detector"] = {k: detector[k] for k in ("n_test_clips", "n_test_coughs", "clip_auroc",
                                                         "clip_auroc_ci95", "cough_acceptance_rate",
-                                                        "false_accept_rate", "false_accept_by_source")
+                                                        "false_accept_rate", "false_accept_target",
+                                                        "false_accept_by_source", "robustness")
                                if k in detector}
+        if "baseline" in detector:          # the previous version on the same simulated rooms
+            results["detector"]["baseline"] = detector["baseline"]
         if detector.get("false_accept_by_source") and detector.get("n_by_source"):
             detector_figure(detector["false_accept_by_source"], detector["n_by_source"],
                             out / "figures" / "detector.svg")

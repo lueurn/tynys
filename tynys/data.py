@@ -80,35 +80,152 @@ def random_microphone(x: np.ndarray, rng: np.random.Generator, max_db=6.0) -> np
     return np.fft.irfft(spectrum, n=len(x)).astype(np.float32)
 
 
-def random_noise(x: np.ndarray, rng: np.random.Generator, snr_db=(10, 40)) -> np.ndarray:
-    """Add background noise at a random signal-to-noise ratio (10-40 dB)."""
-    power = float(np.mean(x ** 2)) + 1e-12
-    snr = rng.uniform(*snr_db)
-    noise = rng.standard_normal(len(x)).astype(np.float32)
-    # pink-ish noise (more energy at low frequencies, like a room or street)
-    noise = np.cumsum(noise) * 0.02 + noise
-    noise -= noise.mean()
-    noise *= np.sqrt(power / (10 ** (snr / 10)) / (np.mean(noise ** 2) + 1e-12))
-    return (x + noise).astype(np.float32)
+def loudest_frame_power(x: np.ndarray, frame: int = C.FRAME_SAMPLES) -> float:
+    """Mean power of the loudest 25 ms of the clip, i.e. of the cough burst.
+
+    Signal-to-noise ratios are measured against this, not against the whole
+    clip: a 0.5 s clip is mostly the quiet tail after the cough, so its average
+    power says little about how loud the cough was.
+    """
+    x = np.asarray(x, dtype=np.float64)
+    if len(x) <= frame:
+        return float(np.mean(x ** 2)) + 1e-12
+    csum = np.concatenate([[0.0], np.cumsum(x * x)])
+    return float(np.max(csum[frame:] - csum[:-frame]) / frame) + 1e-12
 
 
-def augment(x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+def coloured_noise(n: int, rng: np.random.Generator, colour: float | None = None,
+                   hum: bool | None = None) -> np.ndarray:
+    """Background noise with a random "colour".
+
+    colour 0 = white noise (hiss), 1 = pink (a room, a street, a laptop fan),
+    2 = brown (wind, rumble). The power at frequency f falls like 1/f**colour.
+    Sometimes 50 Hz mains hum (and its harmonics 100, 150 Hz) is added.
+    """
+    colour = rng.uniform(0.0, 2.0) if colour is None else colour
+    spectrum = np.fft.rfft(rng.standard_normal(n))
+    f = np.maximum(1, np.arange(len(spectrum)))
+    noise = np.fft.irfft(spectrum / f ** (colour / 2), n)
+    noise /= np.std(noise) + 1e-12
+    if hum is None:
+        hum = rng.random() < C.AUG_HUM_PROB
+    if hum:
+        t = np.arange(n) / C.SAMPLE_RATE
+        wave = sum(rng.uniform(0, 1) * np.sin(2 * np.pi * 50 * k * t + rng.uniform(0, 2 * np.pi))
+                   for k in (1, 2, 3))
+        noise = noise + rng.uniform(0.5, 3.0) * wave
+    return noise
+
+
+def add_background(x: np.ndarray, rng: np.random.Generator, snr_db: float,
+                   sounds: np.ndarray | None = None, colour: float | None = None,
+                   hum: bool | None = None) -> np.ndarray:
+    """Add background `snr_db` decibels quieter than the cough burst.
+
+    The background is coloured noise, or (if `sounds` is given, with
+    probability AUG_SOUND_PROB) a real non-cough sound: speech in the
+    corridor, a door, rain... The cough stays a cough: only the label of the
+    clip itself counts.
+    """
+    x = np.asarray(x, dtype=np.float64)
+    noise = None
+    if sounds is not None and len(sounds) and rng.random() < C.AUG_SOUND_PROB:
+        noise = np.asarray(sounds[rng.integers(len(sounds))], dtype=np.float64)[: len(x)]
+        if len(noise) < len(x) or np.mean(noise ** 2) < 1e-10:
+            noise = None                                  # silent or too short: use noise instead
+    if noise is None:
+        noise = coloured_noise(len(x), rng, colour, hum)
+    scale = np.sqrt(loudest_frame_power(x) / 10 ** (snr_db / 10) / (np.mean(noise ** 2) + 1e-12))
+    return (x + scale * noise).astype(np.float32)
+
+
+def room_impulse_response(rng: np.random.Generator, rt60: float, drr_db: float) -> np.ndarray:
+    """A simple synthetic room: what the microphone hears after one click.
+
+    First the direct sound (a single 1 at time 0), then, from 3 ms on, the
+    echo: random reflections that fade by 60 dB in `rt60` seconds
+    (exp(-6.9) = 1/1000 = -60 dB). `drr_db` is how much louder the direct
+    sound is than all the echo together: +10 dB = phone close to the mouth,
+    0 dB = laptop half a metre away, -5 dB = across a big room.
+    """
+    n = max(1, int(C.SAMPLE_RATE * rt60 * 1.2))
+    t = np.arange(n) / C.SAMPLE_RATE
+    tail = rng.standard_normal(n) * np.exp(-6.9 * t / rt60)
+    tail[: int(0.003 * C.SAMPLE_RATE)] = 0.0
+    h = tail / (np.sqrt(np.sum(tail ** 2)) + 1e-12) * 10 ** (-drr_db / 20)
+    h[0] += 1.0
+    return h
+
+
+def add_reverb(x: np.ndarray, h: np.ndarray) -> np.ndarray:
+    """Convolve the clip with a room impulse response (via the FFT), same length."""
+    x = np.asarray(x, dtype=np.float64)
+    n = 1 << int(np.ceil(np.log2(len(x) + len(h) - 1)))
+    y = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(h, n), n)[: len(x)]
+    return y.astype(np.float32)
+
+
+def random_room(x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Pretend the cough was recorded in a random room (see config AUG_*)."""
+    h = room_impulse_response(rng, rng.uniform(*C.AUG_RT60_SECONDS), rng.uniform(*C.AUG_DRR_DB))
+    return add_reverb(x, h)
+
+
+def augment(x: np.ndarray, rng: np.random.Generator, sounds: np.ndarray | None = None) -> np.ndarray:
+    """Random shift, room echo, microphone colouring and background noise."""
     x = random_shift(x, rng)
-    if rng.random() < 0.5:
+    if rng.random() < C.AUG_ROOM_PROB:
+        x = random_room(x, rng)
+    if rng.random() < C.AUG_MIC_PROB:
         x = random_microphone(x, rng)
-    if rng.random() < 0.5:
-        x = random_noise(x, rng)
+    if rng.random() < C.AUG_NOISE_PROB:
+        x = add_background(x, rng, rng.uniform(*C.AUG_SNR_DB), sounds)
     return x
+
+
+# Fixed test conditions for the robustness check (train_detector.py): the same
+# simulated rooms and noise for every model, so versions can be compared.
+TEST_CONDITIONS = {
+    "clean": {},
+    "noise_30db": {"snr_db": 30},
+    "noise_20db": {"snr_db": 20},
+    "noise_10db": {"snr_db": 10},
+    "small_room": {"rt60": 0.4, "drr_db": 3},
+    "medium_room": {"rt60": 0.6, "drr_db": 0},
+    "large_room": {"rt60": 0.8, "drr_db": -3},
+    "room_and_noise": {"rt60": 0.4, "drr_db": 3, "snr_db": 25},
+}
+
+
+def simulate_condition(clips: np.ndarray, rt60: float | None = None, drr_db: float | None = None,
+                       snr_db: float | None = None, seed: int = C.SEED) -> np.ndarray:
+    """Every clip as it would sound in one fixed room / noise level.
+
+    The noise here is always pink (like a room or a laptop fan) without hum,
+    and the random parts come from `seed`, so the result is reproducible.
+    """
+    rng = np.random.default_rng(seed)
+    out = np.empty((len(clips), np.shape(clips)[1]), dtype=np.float32)
+    for i, x in enumerate(clips):
+        x = np.asarray(x, dtype=np.float32)
+        if rt60:
+            x = add_reverb(x, room_impulse_response(rng, rt60, drr_db))
+        if snr_db is not None:
+            x = add_background(x, rng, snr_db, colour=1.0, hum=False)
+        out[i] = x
+    return out
 
 
 class ClipDataset(Dataset):
     """Returns (waveform tensor of 8000 samples, label tensor)."""
 
-    def __init__(self, clips: np.ndarray, labels, train: bool, seed: int = C.SEED):
+    def __init__(self, clips: np.ndarray, labels, train: bool, seed: int = C.SEED,
+                 sounds: np.ndarray | None = None):
         self.clips = clips
         self.labels = np.asarray(labels, dtype=np.float32)
         self.train = train
         self.rng = np.random.default_rng(seed)
+        self.sounds = sounds            # optional background sounds (see add_background)
 
     def __len__(self):
         return len(self.labels)
@@ -116,8 +233,8 @@ class ClipDataset(Dataset):
     def __getitem__(self, i):
         x = np.asarray(self.clips[i], dtype=np.float32)
         if self.train:
-            x = augment(x, self.rng)
-        return torch.from_numpy(x), torch.tensor([self.labels[i]])
+            x = augment(x, self.rng, self.sounds)
+        return torch.from_numpy(np.asarray(x, dtype=np.float32)), torch.tensor([self.labels[i]])
 
 
 def balanced_weights(meta: pd.DataFrame) -> np.ndarray:

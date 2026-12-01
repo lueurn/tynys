@@ -74,6 +74,25 @@ DETECTOR_EPOCHS = 15
 TB_EPOCHS = 25
 CV_FOLDS = 5
 
+# Cough detector threshold: the share of NON-cough sounds that may pass it,
+# measured on the validation people, heard both clean and in a simulated room.
+# Version 0.1 used 2% on clean sounds only; with a laptop in an ordinary room
+# it then accepted almost no real coughs (see train_detector.py).
+DETECTOR_FALSE_ACCEPT = 0.10
+
+# ---------------------------------------------------------------------------
+# Data augmentation (data.py): what a real room and a real microphone do to a
+# cough. Applied to cough AND non-cough clips while training.
+# ---------------------------------------------------------------------------
+AUG_ROOM_PROB = 0.5             # half of the clips get room echo (reverberation)
+AUG_RT60_SECONDS = (0.1, 1.0)   # echo fades by 60 dB in 0.1 s (car) to 1 s (corridor)
+AUG_DRR_DB = (-5.0, 10.0)       # direct sound vs echo: +10 dB = close, -5 dB = far away
+AUG_MIC_PROB = 0.5              # half get a random microphone colouring
+AUG_NOISE_PROB = 0.8            # most get background noise ...
+AUG_SNR_DB = (5.0, 40.0)        # ... 5-40 dB quieter than the loudest 25 ms of the clip
+AUG_HUM_PROB = 0.3              # a third of that noise contains 50 Hz mains hum
+AUG_SOUND_PROB = 0.3            # detector only: the background is a real non-cough sound
+
 # WHO target product profile for a TB triage test (community / primary care).
 WHO_TPP_MIN_SENSITIVITY = 0.90
 WHO_TPP_MIN_SPECIFICITY = 0.70

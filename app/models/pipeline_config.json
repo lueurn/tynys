@@ -1,6 +1,6 @@
 {
-  "model_version": "0.1.0",
-  "exported_utc": "2026-12-01 07:44",
+  "model_version": "0.2.0",
+  "exported_utc": "2026-12-01 17:50",
   "note": "TB model: SYNTHETIC DEMO, its results are meaningless. Cough detector: trained on ESC-50 + Coswara.",
   "signal": {
     "SAMPLE_RATE": 16000,
@@ -28,8 +28,8 @@
   },
   "detector": {
     "file": "cough_detector.onnx",
-    "threshold_logit": 3.5654163360595703,
-    "parity_max_abs_diff": 9.775161743164062e-06,
+    "threshold_logit": 1.5786339044570923,
+    "parity_max_abs_diff": 1.4722347259521484e-05,
     "trained_on": [
       "esc50",
       "coswara"

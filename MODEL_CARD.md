@@ -17,7 +17,7 @@ training on real data; they are never estimated by hand.*
   each cough a 0.5 s window), plus answers to up to 12 routine questions.
 * **Output**: risk on a logistic scale, a decision ("refer for a TB test" or
   not), three risk levels and the three strongest reasons.
-* **Version**: 0.1.0 (December 2026). Developers: the Tynys team
+* **Version**: 0.2.0 (December 2026, see "Version history"). Developers: the Tynys team
   (INFOMATRIX-ASIA 2027). Licence: MIT for code; model weights for
   non-commercial research only (training data licences).
 
@@ -50,8 +50,9 @@ training on real data; they are never estimated by hand.*
 
 | Measure | Result |
 |---|---|
-| Cough detector AUROC, held-out recordings (ESC-50 + Coswara, 1,161 clips) | 0.92 (0.90-0.94) |
-| Cough detector: non-cough sounds accepted / real coughs accepted | 1.2 % / 63 % |
+| Cough detector AUROC, held-out recordings (ESC-50 + Coswara, 1,161 clips) | 0.91 (0.89-0.94) |
+| Cough detector: non-cough sounds accepted / real coughs accepted | 14 % / 81 % |
+| Cough detector, simulated room with echo and noise: recordings that can give a result (3 of 5 coughs accepted) | 78 % (version 0.1: 1 %) |
 | TB cough model AUROC, cross-validation | PENDING |
 | Cough + questions: sensitivity / specificity at the chosen threshold | PENDING |
 | Unseen phone (leave-one-phone-out) AUROC | PENDING |
@@ -61,6 +62,18 @@ training on real data; they are never estimated by hand.*
 Reference point: in the CODA TB DREAM Challenge the best cough-only AUROC was
 0.69-0.74 and the best cough + clinical AUROC 0.83; no team met the WHO
 target. We expect results in this range, not better.
+
+## Version history
+
+* **0.2.0** (1 Dec 2026): the first test with a laptop in an ordinary room
+  showed that the 0.1 cough detector rejected every cough. Cause: it was
+  trained on clean recordings made close to the mouth and used a very
+  strict threshold (2 % false accepts on clean sounds). The detector is now
+  trained with simulated room echo, background noise and background sounds,
+  and its threshold lets 10 % of non-cough sounds pass, measured on sounds
+  heard both clean and in a simulated room. `tynys.train_detector --compare`
+  tests both versions on the same simulated rooms (docs/results.json).
+* **0.1.0** (Nov-Dec 2026): first version.
 
 ## Ethical considerations
 

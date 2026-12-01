@@ -95,13 +95,14 @@ After training, `python -m tynys.report` collects every measured number into
 
 | What | Data | Result |
 |---|---|---|
-| Cough detector, AUROC cough vs other sound (held-out recordings) | ESC-50 + Coswara | **0.92** (95 % CI 0.90–0.94) |
-| Cough detector: other sounds accepted / real coughs accepted | ESC-50 + Coswara | **1.2 %** / **63 %** |
+| Cough detector, AUROC cough vs other sound (held-out recordings) | ESC-50 + Coswara | **0.91** (95 % CI 0.89–0.94) |
+| Cough detector: other sounds accepted / real coughs accepted | ESC-50 + Coswara | **14 %** / **81 %** |
+| Cough detector in a simulated room with echo and noise: recordings that can give a result, v0.1 → v0.2 | ESC-50 + Coswara, simulated room | **1 % → 78 %** |
 | TB cough model, AUROC (5-fold CV by person) | Zambia | PENDING |
 | Cough + questions: sensitivity / specificity | Zambia | PENDING |
 | Unseen phone (train on 2 phones, test on the 3rd) | Zambia | PENDING |
 | Other country (train Zambia, test Kenya) | TBscreen | PENDING |
-| Browser = Python (same recording) | demo recording | identical events; logits differ by < 2·10⁻⁶ |
+| Browser = Python (same recording) | demo recording | identical events; logits differ by < 4·10⁻⁵ |
 | Analysis time for 5 coughs | headless Chromium on a cloud test computer (not yet on a phone) | 0.55 s |
 
 For comparison: in the CODA TB DREAM Challenge (2,143 people, 7 countries) the
@@ -111,7 +112,7 @@ model 0.83; none reached the WHO triage target.
 ## Tests
 
 ```bash
-python -m pytest                     # 64 tests: signal processing, models, metrics, adapters, downloads, export, report
+python -m pytest                     # 70 tests: signal processing, models, metrics, adapters, downloads, export, report
 npm install && npx playwright install chromium
 npm test                             # 18 JavaScript unit tests
 npm run test:e2e                     # the real app in Chromium: offline mode, browser = Python

@@ -1,24 +1,25 @@
 {
-  "generated_utc": "2026-12-01 07:46",
+  "generated_utc": "2026-12-01 17:51",
   "synthetic": false,
   "detector": {
     "n_test_clips": 1161,
     "n_test_coughs": 238,
-    "clip_auroc": 0.9245518359022916,
+    "clip_auroc": 0.9127252200988738,
     "clip_auroc_ci95": [
-      0.9023100894481828,
-      0.944873952678793
+      0.8880547003362823,
+      0.9353172001706298
     ],
-    "cough_acceptance_rate": 0.634453781512605,
-    "false_accept_rate": 0.011917659804983749,
+    "cough_acceptance_rate": 0.8067226890756303,
+    "false_accept_rate": 0.13542795232936078,
+    "false_accept_target": 0.1,
     "false_accept_by_source": {
-      "coswara:breathing-deep": 0.023255813953488372,
-      "coswara:breathing-shallow": 0.01639344262295082,
-      "coswara:counting-fast": 0.010309278350515464,
-      "coswara:counting-normal": 0.02702702702702703,
-      "coswara:vowel-a": 0.0,
-      "coswara:vowel-e": 0.0,
-      "coswara:vowel-o": 0.0,
+      "coswara:breathing-deep": 0.10077519379844961,
+      "coswara:breathing-shallow": 0.1557377049180328,
+      "coswara:counting-fast": 0.27835051546391754,
+      "coswara:counting-normal": 0.20270270270270271,
+      "coswara:vowel-a": 0.047619047619047616,
+      "coswara:vowel-e": 0.016666666666666666,
+      "coswara:vowel-o": 0.05555555555555555,
       "esc50:airplane": 0.0,
       "esc50:breathing": 0.0,
       "esc50:brushing_teeth": 0.0,
@@ -29,18 +30,18 @@
       "esc50:chirping_birds": 0.0,
       "esc50:church_bells": 0.0,
       "esc50:clapping": 0.0,
-      "esc50:clock_tick": 0.043478260869565216,
+      "esc50:clock_tick": 0.2608695652173913,
       "esc50:cow": 0.0,
       "esc50:crackling_fire": 0.0,
-      "esc50:dog": 0.0,
+      "esc50:dog": 0.15789473684210525,
       "esc50:door_wood_creaks": 0.0,
       "esc50:door_wood_knock": 0.0,
       "esc50:drinking_sipping": 0.0,
       "esc50:engine": 0.0,
       "esc50:frog": 0.0,
-      "esc50:glass_breaking": 0.0,
+      "esc50:glass_breaking": 0.5,
       "esc50:hand_saw": 0.0,
-      "esc50:hen": 0.0,
+      "esc50:hen": 0.45,
       "esc50:insects": 0.0,
       "esc50:keyboard_typing": 0.0,
       "esc50:mouse_click": 0.0,
@@ -51,13 +52,117 @@
       "esc50:sea_waves": 0.0,
       "esc50:sheep": 0.0,
       "esc50:siren": 0.0,
-      "esc50:sneezing": 0.0,
+      "esc50:sneezing": 0.2857142857142857,
       "esc50:snoring": 0.0,
       "esc50:thunderstorm": 0.0,
       "esc50:toilet_flush": 0.0,
       "esc50:vacuum_cleaner": 0.0,
       "esc50:washing_machine": 0.0,
-      "esc50:water_drops": 0.0
+      "esc50:water_drops": 0.17647058823529413
+    },
+    "robustness": {
+      "clean": {
+        "clip_auroc": 0.9127252200988738,
+        "cough_acceptance_rate": 0.8067226890756303,
+        "false_accept_rate": 0.13542795232936078,
+        "session_success": 0.9471130049075421
+      },
+      "noise_30db": {
+        "clip_auroc": 0.8921174103444195,
+        "cough_acceptance_rate": 0.6848739495798319,
+        "false_accept_rate": 0.06067172264355363,
+        "session_success": 0.8163409732640526
+      },
+      "noise_20db": {
+        "clip_auroc": 0.8636934730555277,
+        "cough_acceptance_rate": 0.5126050420168067,
+        "false_accept_rate": 0.035752979414951244,
+        "session_success": 0.523624441798942
+      },
+      "noise_10db": {
+        "clip_auroc": 0.8318826989083824,
+        "cough_acceptance_rate": 0.226890756302521,
+        "false_accept_rate": 0.010834236186348862,
+        "session_success": 0.08065782198773747
+      },
+      "small_room": {
+        "clip_auroc": 0.9144277429281572,
+        "cough_acceptance_rate": 0.8151260504201681,
+        "false_accept_rate": 0.09967497291440953,
+        "session_success": 0.9530397304125089
+      },
+      "medium_room": {
+        "clip_auroc": 0.9134899897120278,
+        "cough_acceptance_rate": 0.7815126050420168,
+        "false_accept_rate": 0.05850487540628386,
+        "session_success": 0.9268958543188814
+      },
+      "large_room": {
+        "clip_auroc": 0.9087283884301283,
+        "cough_acceptance_rate": 0.7016806722689075,
+        "false_accept_rate": 0.03683640303358613,
+        "session_success": 0.8391363989752942
+      },
+      "room_and_noise": {
+        "clip_auroc": 0.9048817793639666,
+        "cough_acceptance_rate": 0.6596638655462185,
+        "false_accept_rate": 0.03683640303358613,
+        "session_success": 0.7796411171890021
+      }
+    },
+    "baseline": {
+      "name": "detector_v0.1",
+      "threshold_logit": 3.5654163360595703,
+      "robustness": {
+        "clean": {
+          "clip_auroc": 0.9245518359022916,
+          "cough_acceptance_rate": 0.634453781512605,
+          "false_accept_rate": 0.011917659804983749,
+          "session_success": 0.7402113275297263
+        },
+        "noise_30db": {
+          "clip_auroc": 0.9030927647331956,
+          "cough_acceptance_rate": 0.35714285714285715,
+          "false_accept_rate": 0.004333694474539545,
+          "session_success": 0.24636312250847858
+        },
+        "noise_20db": {
+          "clip_auroc": 0.8497682930160146,
+          "cough_acceptance_rate": 0.06302521008403361,
+          "false_accept_rate": 0.0,
+          "session_success": 0.00227276664441568
+        },
+        "noise_10db": {
+          "clip_auroc": 0.6585167111264875,
+          "cough_acceptance_rate": 0.0,
+          "false_accept_rate": 0.0,
+          "session_success": 0.0
+        },
+        "small_room": {
+          "clip_auroc": 0.9222302138623597,
+          "cough_acceptance_rate": 0.4327731092436975,
+          "false_accept_rate": 0.004333694474539545,
+          "session_success": 0.3754604854703498
+        },
+        "medium_room": {
+          "clip_auroc": 0.9145734133306627,
+          "cough_acceptance_rate": 0.2815126050420168,
+          "false_accept_rate": 0.0010834236186348862,
+          "session_success": 0.13949818632035868
+        },
+        "large_room": {
+          "clip_auroc": 0.9022961297194935,
+          "cough_acceptance_rate": 0.15546218487394958,
+          "false_accept_rate": 0.0,
+          "session_success": 0.02935597239406484
+        },
+        "room_and_noise": {
+          "clip_auroc": 0.8996922712747071,
+          "cough_acceptance_rate": 0.10504201680672269,
+          "false_accept_rate": 0.0021668472372697724,
+          "session_success": 0.009840703342556557
+        }
+      }
     }
   }
 }
