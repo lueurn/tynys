@@ -1,0 +1,64 @@
+{
+  "name": "detector_v0.1",
+  "threshold_logit": 3.5654163360595703,
+  "note": "Cough detector version 0.1 (clean training, 2 % false-accept threshold), measured on 1 Dec 2026 on the held-out test fold under data.TEST_CONDITIONS. Its checkpoint is not published; train_detector --compare uses these numbers only when the test set is the same.",
+  "measured_on": {
+    "data": [
+      "esc50",
+      "coswara"
+    ],
+    "seed": 2027,
+    "n_test_clips": 1161,
+    "n_test_coughs": 238
+  },
+  "robustness": {
+    "clean": {
+      "clip_auroc": 0.9245518359022916,
+      "cough_acceptance_rate": 0.634453781512605,
+      "false_accept_rate": 0.011917659804983749,
+      "session_success": 0.7402113275297263
+    },
+    "noise_30db": {
+      "clip_auroc": 0.9030927647331956,
+      "cough_acceptance_rate": 0.35714285714285715,
+      "false_accept_rate": 0.004333694474539545,
+      "session_success": 0.24636312250847858
+    },
+    "noise_20db": {
+      "clip_auroc": 0.8497682930160146,
+      "cough_acceptance_rate": 0.06302521008403361,
+      "false_accept_rate": 0.0,
+      "session_success": 0.00227276664441568
+    },
+    "noise_10db": {
+      "clip_auroc": 0.6585167111264875,
+      "cough_acceptance_rate": 0.0,
+      "false_accept_rate": 0.0,
+      "session_success": 0.0
+    },
+    "small_room": {
+      "clip_auroc": 0.9222302138623597,
+      "cough_acceptance_rate": 0.4327731092436975,
+      "false_accept_rate": 0.004333694474539545,
+      "session_success": 0.3754604854703498
+    },
+    "medium_room": {
+      "clip_auroc": 0.9145734133306627,
+      "cough_acceptance_rate": 0.2815126050420168,
+      "false_accept_rate": 0.0010834236186348862,
+      "session_success": 0.13949818632035868
+    },
+    "large_room": {
+      "clip_auroc": 0.9022961297194935,
+      "cough_acceptance_rate": 0.15546218487394958,
+      "false_accept_rate": 0.0,
+      "session_success": 0.02935597239406484
+    },
+    "room_and_noise": {
+      "clip_auroc": 0.8996922712747071,
+      "cough_acceptance_rate": 0.10504201680672269,
+      "false_accept_rate": 0.0021668472372697724,
+      "session_success": 0.009840703342556557
+    }
+  }
+}

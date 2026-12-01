@@ -20,8 +20,9 @@ node_modules/
 test_input/
 test_output/
 
-# OS / editors
+# OS / editors (._* = macOS metadata files on a FAT/exFAT flash drive)
 .DS_Store
+._*
 .idea/
 .vscode/
 

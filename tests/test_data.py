@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -107,3 +109,23 @@ def test_session_success_is_binomial():
     assert abs(session_success(0.5) - 0.5) < 1e-12           # 3 of 5 with a fair coin
     scores = np.arange(100, dtype=float)                     # 0..99
     assert threshold_for_false_accept(scores, 0.10) == 89.0  # 10 of 100 lie above 89
+
+
+def test_saved_baseline_is_used_only_for_the_same_test_set(tmp_path):
+    import json
+    from tynys.data import TEST_CONDITIONS
+    from tynys.train_detector import load_baseline
+    y = np.array([1, 0, 0, 1])
+    clips = np.zeros((4, 8000), dtype=np.float32)
+    saved = {"name": "detector_v0.1", "threshold_logit": 3.5,
+             "robustness": {"clean": {"session_success": 0.74}},
+             "measured_on": {"data": ["esc50", "coswara"], "seed": 2027, "n_test_clips": 4, "n_test_coughs": 2}}
+    path = tmp_path / "detector_v0.1.json"
+    path.write_text(json.dumps(saved))
+    assert load_baseline(path, clips, y, ["esc50", "coswara"], 2027) == \
+        {"name": "detector_v0.1", "threshold_logit": 3.5, "robustness": {"clean": {"session_success": 0.74}}}
+    assert load_baseline(path, clips, y, ["esc50"], 2027) is None              # other data
+    assert load_baseline(path, clips, y, ["esc50", "coswara"], 1) is None      # other split
+    assert load_baseline(path, clips[:3], y[:3], ["esc50", "coswara"], 2027) is None   # other test set
+    shipped = json.loads((Path(__file__).resolve().parents[1] / "docs/baselines/detector_v0.1.json").read_text())
+    assert set(shipped["robustness"]) == set(TEST_CONDITIONS)

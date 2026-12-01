@@ -55,7 +55,8 @@ default, would pass a `# comment` to the command as an argument.
 python scripts/fetch_detector_data.py
 python -m tynys.adapters.public_cough esc50   --root data/raw/ESC-50-master --out data/clips/esc50 --per-class 12
 python -m tynys.adapters.public_cough coswara --root data/raw/coswara      --out data/clips/coswara
-python -m tynys.train_detector --data data/clips/esc50 data/clips/coswara --out runs/detector
+python -m tynys.train_detector --data data/clips/esc50 data/clips/coswara --out runs/detector \
+    --compare docs/baselines/detector_v0.1.json
 ```
 
 The first command downloads about 860 MB, exactly the files behind the
@@ -66,9 +67,11 @@ The detector is tested on a held-out part of these sounds (fold 0); its
 threshold is chosen on a separate validation part (fold 1) so that at most
 10 % of non-cough sounds are accepted, heard both clean and in a simulated
 room. Training adds room echo, background noise and background sounds to the
-clips (tynys/data.py, `augment`). Add `--compare runs/<old>/detector.pt` to
-test an older detector on the same simulated rooms. A rerun on another
-computer can differ in the last digit (floating-point order on CPU vs GPU).
+clips (tynys/data.py, `augment`). `--compare` puts version 0.1 next to the
+new detector on the same simulated rooms, using its saved measurement in
+`docs/baselines/` (it is used only if the test set is the same); it also takes
+any older `detector.pt`. A rerun on another computer can differ in the last
+digit (floating-point order on CPU vs GPU).
 
 ### 3.2 TB data -> cough clips
 

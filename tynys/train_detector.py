@@ -16,11 +16,13 @@ almost no real coughs, so the app kept asking to record again. Version 0.2:
     that slips through is one of at least three clips whose TB scores are
     averaged.
   * every version is checked on the same simulated rooms and noise levels
-    (data.TEST_CONDITIONS), and --compare runs that check on an older model.
+    (data.TEST_CONDITIONS), and --compare adds an older model to that check:
+    its detector.pt, or the saved measurement of version 0.1
+    (docs/baselines/detector_v0.1.json).
 
 Usage:
     python -m tynys.train_detector --data data/clips/esc50 data/clips/coswara \
-        --out runs/detector [--compare runs/detector_v0.1/detector.pt]
+        --out runs/detector [--compare docs/baselines/detector_v0.1.json]
 Outputs in --out: detector.pt (weights), detector_metrics.json
 """
 from __future__ import annotations
@@ -63,13 +65,38 @@ def robustness(model, clips: np.ndarray, y: np.ndarray, threshold: float) -> dic
     return out
 
 
+def load_baseline(path: str | Path, clips: np.ndarray, y: np.ndarray, data: list[str], seed: int) -> dict | None:
+    """The quality of an OLDER detector on the same test people and simulated rooms.
+
+    `path` is that detector's detector.pt (measured now), or a JSON file saved
+    from an earlier measurement (docs/baselines/), e.g. version 0.1, whose
+    checkpoint is not published. The test people and the simulated rooms are
+    fixed by the data folders and the seed, so a saved measurement is used only
+    when those match this run; otherwise it is skipped with a warning.
+    """
+    path = Path(path)
+    if path.suffix == ".json":
+        saved = json.loads(path.read_text())
+        same = saved.get("measured_on", {})
+        if (same.get("data"), same.get("seed"), same.get("n_test_clips"), same.get("n_test_coughs")) != \
+                (data, seed, int(len(y)), int(y.sum())):
+            print(f"WARNING: {path} was measured on another test set ({same}); no comparison added")
+            return None
+        return {k: v for k, v in saved.items() if k != "measured_on"}
+    old, extra = load_checkpoint(path)
+    threshold = float(extra["threshold_logit"])
+    return {"name": path.parent.name, "threshold_logit": threshold,
+            "robustness": robustness(old, clips, y, threshold)}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", nargs="+", required=True, help="clip folders (clips.npy + clips.csv)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--epochs", type=int, default=C.DETECTOR_EPOCHS)
     ap.add_argument("--seed", type=int, default=C.SEED)
-    ap.add_argument("--compare", help="an older detector.pt to check on the same test conditions")
+    ap.add_argument("--compare", help="an older detector to check on the same test conditions: its "
+                                      "detector.pt, or a saved measurement (docs/baselines/*.json)")
     args = ap.parse_args(argv)
 
     out = Path(args.out)
@@ -119,10 +146,9 @@ def main(argv=None):
         "data": [Path(d).name for d in args.data],      # folder names only, no personal paths
     }
     if args.compare:
-        old, extra = load_checkpoint(args.compare)
-        report["baseline"] = {"name": Path(args.compare).parent.name,
-                              "threshold_logit": float(extra["threshold_logit"]),
-                              "robustness": robustness(old, clips[test], y, float(extra["threshold_logit"]))}
+        baseline = load_baseline(args.compare, clips[test], y, report["data"], args.seed)
+        if baseline is not None:
+            report["baseline"] = baseline
     test_meta = meta[test].reset_index(drop=True)
     if "source" in test_meta.columns:
         for src, idx in test_meta.groupby("source").groups.items():

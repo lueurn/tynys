@@ -120,7 +120,7 @@ npm test
 npm run test:e2e
 ```
 
-`python -m pytest` runs 70 tests (signal processing, models, metrics,
+`python -m pytest` runs 71 tests (signal processing, models, metrics,
 adapters, downloads, export, report), `npm test` runs 18 JavaScript unit tests
 and `npm run test:e2e` runs the real app in Chromium (offline mode, browser =
 Python). `tests/test_js_parity.py` runs the same recordings through Python and
