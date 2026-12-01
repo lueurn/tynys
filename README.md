@@ -72,9 +72,11 @@ node scripts/serve.mjs          # then open http://localhost:8080
 Use "Analyse a sample recording" if there is no microphone. After the first
 visit the app also works with the network switched off.
 
-**On a phone**: publish the `app/` folder with GitHub Pages
-(`.github/workflows/pages.yml`, Settings → Pages → Source: GitHub Actions)
-and open the `https://` link; "Add to Home screen" installs it like an app.
+**On a phone**: open <https://lueurn.github.io/tynys/> and choose "Add to
+Home screen"; it then starts like an installed app and works offline. This
+copy is published from `app/` by `.github/workflows/pages.yml` on every push
+to `main`. To publish your own copy from a fork: Settings → Pages → Source:
+GitHub Actions (the repository must be public on a free GitHub account).
 
 ## Train and evaluate
 
