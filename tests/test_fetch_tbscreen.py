@@ -96,3 +96,19 @@ def test_downloads_only_the_requested_members(tmp_path):
     wav = "TBscreen/Passive Coughs/Audio_files/a.wav"
     assert (out / wav).read_bytes() == members[wav]
     assert not (out / "TBscreen/Passive Coughs/Melspectrogram_numpy/a.npy").exists()
+
+
+def test_waits_for_the_network_at_the_start(monkeypatch):
+    # overnight the Wi-Fi/DNS can drop: the first request must retry, not crash
+    calls = []
+
+    def flaky(self):
+        calls.append(1)
+        if len(calls) < 3:
+            raise fetch.urllib.error.URLError("nodename nor servname provided, or not known")
+        return 1234
+
+    monkeypatch.setattr(fetch.RemoteFile, "_content_length_once", flaky)
+    monkeypatch.setattr(fetch.time, "sleep", lambda s: None)
+    assert fetch.RemoteFile("https://example.invalid/x.zip").length == 1234
+    assert len(calls) == 3

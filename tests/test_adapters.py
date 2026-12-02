@@ -9,7 +9,33 @@ from tynys.adapters.tbscreen import guess_device, pick
 from tynys.adapters.tbscreen import main as tbscreen_main
 from tynys.adapters.tbscreen import parse_label as tbscreen_label
 from tynys.data import load_clips
-from tynys.adapters.zambia import clinical_table, parse_folder, parse_label
+from tynys.adapters.zambia import barcode_from_filename, clinical_table, parse_folder, parse_label
+
+
+def test_zambia_barcode_from_real_file_names(tmp_path):
+    # file names as they are on Kaggle (December 2026)
+    cases = {
+        "02-399-0778.wav": "02-399-0778",
+        "03-399-0324 (2).WAV": "03-399-0324",
+        "02-399-0705(1).WAV": "02-399-0705",
+        "02-399-0778wav (1)": "02-399-0778",
+        "02-399-0758": "02-399-0758",
+        "01-399-0962av": "01-399-0962",
+        "01-399-0960.wav.wav": "01-399-0960",
+        "01-399-0806 .wav": "01-399-0806",
+        "02_399_0742.wav": "02-399-0742",
+        "02-399 - 0695.wav": "02-399-0695",
+        "3-399-0326.wav": "03-399-0326",
+        "1663841310.wav": None,
+        "02-01051.wav": None,
+        "._02-399-0778.wav": None,
+    }
+    for name, barcode in cases.items():
+        assert barcode_from_filename(name) == barcode, name
+    # soundfile reads a WAV without the .wav extension (it looks at the header)
+    path = tmp_path / "02-399-0758"
+    sf.write(path, np.zeros(1600, dtype="float32"), 16000, format="WAV")
+    assert len(sf.read(str(path))[0]) == 1600
 
 
 def test_zambia_folder_names():

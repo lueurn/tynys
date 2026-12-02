@@ -32,6 +32,7 @@ import sys
 import time
 import urllib.request
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -52,7 +53,7 @@ class Entry:
 class RemoteFile:
     """Read byte ranges of a file on a web server (HTTP Range requests)."""
 
-    def __init__(self, url: str, retries: int = 5):
+    def __init__(self, url: str, retries: int = 15):   # 15 tries = about 10 minutes (Wi-Fi drops overnight)
         self.url = url
         self.retries = retries
         self.length = self._content_length()
@@ -62,6 +63,18 @@ class RemoteFile:
         return urllib.request.urlopen(request, timeout=60)
 
     def _content_length(self) -> int:
+        for attempt in range(self.retries):            # the network may be down at the start too
+            try:
+                return self._content_length_once()
+            except OSError as exc:                     # URLError is an OSError
+                if attempt == self.retries - 1:
+                    raise
+                wait = min(60, 2 ** attempt)
+                print(f"  retry in {wait} s ({exc})", file=sys.stderr)
+                time.sleep(wait)
+        raise AssertionError("unreachable")
+
+    def _content_length_once(self) -> int:
         with self._open({"Range": "bytes=0-0"}) as r:
             content_range = r.headers.get("Content-Range", "")
             if r.status != 206 or "/" not in content_range:
@@ -79,7 +92,7 @@ class RemoteFile:
             except Exception as exc:                       # network hiccup: wait and retry
                 if attempt == self.retries - 1:
                     raise
-                wait = 2 ** attempt
+                wait = min(60, 2 ** attempt)
                 print(f"  retry in {wait} s ({exc})", file=sys.stderr)
                 time.sleep(wait)
         raise AssertionError("unreachable")
@@ -202,6 +215,7 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="download the table of contents and show sizes")
     ap.add_argument("--get", nargs="*", default=[], help="file patterns to download, e.g. '*.csv'")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--workers", type=int, default=8, help="files downloaded at the same time")
     args = ap.parse_args(argv)
 
     out = Path(args.out)
@@ -224,13 +238,15 @@ def main(argv=None):
         for e in wanted[:20]:
             print("  ", e.name)
         return
-    for k, e in enumerate(wanted, 1):
-        target = out / e.name
-        if target.exists() and target.stat().st_size == e.size:
-            continue                                   # already downloaded
-        if k % 100 == 0 or e.size > 50e6:
-            print(f"[{k}/{len(wanted)}] {e.name} ({e.size / 1e6:.1f} MB)")
-        download(remote, e, target)
+    todo = [e for e in wanted
+            if not ((out / e.name).exists() and (out / e.name).stat().st_size == e.size)]   # skip finished files
+    print(f"{len(wanted) - len(todo)} already downloaded, {len(todo)} to go ({args.workers} at a time)")
+    # Most members are small (0.1 MB), so the time goes into round trips to the
+    # server: several downloads at once make it many times faster.
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for k, e in enumerate(pool.map(lambda e: download(remote, e, out / e.name) or e, todo), 1):
+            if k % 100 == 0 or e.size > 50e6:
+                print(f"[{k}/{len(todo)}] {e.name} ({e.size / 1e6:.1f} MB)", flush=True)
     print("done")
 
 

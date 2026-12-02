@@ -9,9 +9,12 @@ What is inside (checked on the Kaggle page, 1 Dec 2026):
     prev_tb, tobacco_use, xpert_results, culture_results, ground_truth_tb,
     facility_code (plus chest X-ray AI scores, which we deliberately do NOT use:
     a village health post has no X-ray).
-  * Audio for 664 participants, recorded SIMULTANEOUSLY on 4 devices:
-    "Audio-Recorder-<site>", "<site> Phone A" (low tier), "Phone B" (mid tier),
-    "Phone C" (high tier). One WAV per participant per device, named by barcode.
+  * Audio recorded SIMULTANEOUSLY on 4 devices: "Audio-Recorder-<site>",
+    "<site> Phone A" (low tier), "Phone B" (mid tier), "Phone C" (high tier).
+    One WAV per participant per device, named by barcode (by hand, so some
+    names are irregular: see barcode_from_filename). The page speaks of audio
+    for 664 participants; the download of 1 Dec 2026 held 1,485 recordings,
+    of which 1,335 belong to 364 people with a lab result.
   License: Database ODbL, contents (c) original authors -> never put the audio
   itself into our public repository; the README explains how to download it.
 
@@ -56,6 +59,28 @@ def parse_folder(name: str) -> tuple[str, str] | None:
     return None
 
 
+def barcode_from_filename(name: str) -> str | None:
+    """Participant barcode ("02-399-0758") from an audio file name, or None.
+
+    The Kaggle files are named by barcode, but by hand, so the real names vary:
+    "03-399-0324 (2).WAV", "02-399-0778wav (1)", "02-399-0758" (no extension),
+    "01-399-0962av", "01-399-0960.wav.wav", "02_399_0742.wav", "02-399 - 0695.wav",
+    "3-399-0326.wav" (leading zero missing). Names that are not a barcode at all
+    (for example "1663841310.wav") give None.
+    """
+    if name.startswith("."):
+        return None
+    stem, previous = name.strip(), None
+    while stem != previous:                        # extensions and "(2)" in any order
+        previous = stem
+        stem = re.sub(r"\s*\(\d+\)$", "", stem)
+        stem = re.sub(r"\.?w?av$", "", stem, flags=re.IGNORECASE).rstrip(" .")
+    m = re.fullmatch(r"(\d{1,2})\s*[-_]\s*(\d{3})\s*[-_]\s*(\d{1,4})", stem)
+    if not m:
+        return None
+    return f"{int(m.group(1)):02d}-{m.group(2)}-{int(m.group(3)):04d}"
+
+
 def clinical_table(meta: pd.DataFrame) -> pd.DataFrame:
     """Map the Zambia columns onto the app's questions (see clinical.FEATURES)."""
     out = pd.DataFrame({"participant_id": meta["barcode"].astype(str).str.strip()})
@@ -97,17 +122,23 @@ def main(argv=None):
     known = clinical.dropna(subset=["label"]).set_index("participant_id")
 
     cough_filter = CoughFilter(args.detector)
-    all_clips, rows, report = [], [], {"recordings": 0, "no_label": 0, "no_coughs": 0, "by_device": {}}
+    all_clips, rows = [], []
+    report = {"recordings": 0, "no_label": 0, "no_coughs": 0, "by_device": {}, "no_label_files": []}
     for folder in sorted(p for p in root.rglob("*") if p.is_dir()):
         parsed = parse_folder(folder.name)
         if not parsed or parsed[1] not in args.devices:
             continue
+        if any(part.startswith(".") for part in folder.relative_to(root).parts):
+            continue                                # e.g. .part/ = unfinished downloads
         site, device = parsed
-        for wav in sorted(folder.glob("*.[wW][aA][vV]")):
-            barcode = re.sub(r"\s*\(\d+\)$", "", wav.stem).strip()   # "03-399-0324 (2)" -> "03-399-0324"
+        for wav in sorted(p for p in folder.iterdir() if p.is_file()):
+            barcode = barcode_from_filename(wav.name)
+            if barcode is None and wav.suffix.lower() != ".wav":
+                continue                            # not an audio file
             report["recordings"] += 1
             if barcode not in known.index:
                 report["no_label"] += 1
+                report["no_label_files"].append(f"{folder.name}/{wav.name}")
                 continue
             clips, stats = recording_to_clips(wav, cough_filter, args.max_clips)
             if len(clips) == 0:
