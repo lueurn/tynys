@@ -8,6 +8,9 @@ Reads (whatever exists):
   runs/tb_cv/metrics.json                  TB cough model, 5-fold CV by participant
   runs/fusion/fusion_metrics.json          cough only / questions only / both
   runs/fusion/oof_fusion.csv               out-of-fold scores (for the ROC figure)
+  runs/fusion/fusion_model.json            the weights used by the app (with sign rules)
+  runs/fusion/questions_vs_tb.json         TB among people who answered yes / no (counts only)
+  runs/fusion_no_sign_rules/               the same fitted without sign rules (comparison)
   runs/tb_external/metrics.json            trained on Zambia, tested on TBscreen
   runs/tb_xdev_*/metrics.json              trained without one phone, tested on it
 Writes docs/results.json and docs/figures/roc.svg. scripts/build_docs.mjs puts
@@ -26,7 +29,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .metrics import roc_curve, sens_spec, summarize, threshold_for_sensitivity
+from .metrics import roc_curve, sens_spec, summarize, threshold_for_sensitivity, triage_impact
 
 # Categorical slots 1-3 of the documentation palette (blue, orange, aqua),
 # validated for colour-blind readers; text stays in ink colours.
@@ -151,6 +154,24 @@ def detector_figure(rates: dict, counts: dict, path: Path) -> None:
     plt.close(fig)
 
 
+def variant_results(oof: pd.DataFrame) -> tuple[dict, dict]:
+    """Sensitivity/specificity per recording (pooled) and per person, for each variant."""
+    pooled, people = {}, {}
+    for variant in ("audio_only", "clinical_only", "fusion"):
+        if variant not in oof or oof[variant].isna().any():
+            continue
+        # one recording = one decision, as in the app (one threshold for all phones)
+        t = threshold_for_sensitivity(oof.label, oof[variant], 0.9)
+        se, sp = sens_spec(oof.label, oof[variant], t)
+        pooled[variant] = {"sensitivity": se, "specificity": sp, "n_sessions": int(len(oof)),
+                           "impact": [triage_impact(se, sp, p) for p in (0.05, 0.10, 0.20)]}
+        # one row per person (mean over that person's phones): honest confidence intervals
+        if "participant_id" in oof:
+            per = oof.groupby("participant_id").agg(label=("label", "first"), score=(variant, "mean"))
+            people[variant] = short(summarize(per.label, per.score, name=variant))
+    return pooled, people
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", default="runs")
@@ -186,22 +207,28 @@ def main(argv=None):
         results["fusion"] = {variant: {d: short(s) for d, s in r["by_device"].items()}
                              for variant, r in fusion.items()}
     if oof is not None:
-        pooled, people = {}, {}
-        for variant in ("audio_only", "clinical_only", "fusion"):
-            if variant not in oof or oof[variant].isna().any():
-                continue
-            # one recording = one decision, as in the app (one threshold for all phones)
-            t = threshold_for_sensitivity(oof.label, oof[variant], 0.9)
-            se, sp = sens_spec(oof.label, oof[variant], t)
-            pooled[variant] = {"sensitivity": se, "specificity": sp, "n_sessions": int(len(oof))}
-            # one row per person (mean over that person's phones): honest confidence intervals
-            if "participant_id" in oof:
-                per = oof.groupby("participant_id").agg(label=("label", "first"), score=(variant, "mean"))
-                people[variant] = short(summarize(per.label, per.score, name=variant))
+        pooled, people = variant_results(oof)
         results["pooled_sessions"] = pooled
         if people:
             results["variants_per_participant"] = people
         roc_figure(oof, out / "figures" / "roc.svg")
+    # The weights of the questions, and the same model fitted without sign rules
+    with_rules = load(runs / "fusion" / "fusion_model.json")
+    without_rules = load(runs / "fusion_no_sign_rules" / "fusion_model.json")
+    if with_rules:
+        results["weights"] = {"with_sign_rules": with_rules["coef"],
+                              "sign_rules": with_rules.get("sign_rules", {}),
+                              # answers that do not move the risk at all in the app's model
+                              "n_zero_with_sign_rules": sum(1 for w in with_rules["coef"].values() if w == 0)}
+        if without_rules:
+            results["weights"]["without_sign_rules"] = without_rules["coef"]
+    answers = load(runs / "fusion" / "questions_vs_tb.json")
+    if answers:
+        results["questions_vs_tb"] = answers
+    free_oof = runs / "fusion_no_sign_rules" / "oof_fusion.csv"
+    if free_oof.exists():
+        pooled, people = variant_results(pd.read_csv(free_oof))
+        results["without_sign_rules"] = {"pooled_sessions": pooled, "per_participant": people}
     if external:
         ext = external.get("external", {})
         results["external"] = {d: short(s) for d, s in ext.get("by_device", {}).items()}

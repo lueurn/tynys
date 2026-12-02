@@ -120,7 +120,8 @@ class Screener:
                        "refer": bool(z >= spec["threshold_logit"]), "level": level,
                        "threshold_logit": spec["threshold_logit"],
                        "high_risk_logit": spec["high_risk_logit"],
-                       "top_reasons": contributions[:3]})
+                       # an answer with weight 0 did not move the risk: never a reason
+                       "top_reasons": [c for c in contributions if c[1] != 0][:3]})
         return result
 
 

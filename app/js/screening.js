@@ -105,6 +105,8 @@ export async function screen(samples16k, answers, models, onStep = async () => {
     thresholdLogit: spec.threshold_logit,
     highRiskLogit: spec.high_risk_logit,
     contributions,
-    topReasons: contributions.slice(0, 3),
+    // "why?": the 3 answers that moved the risk most. An answer with weight 0
+    // did not move it, so it is never shown as a reason.
+    topReasons: contributions.filter(([, part]) => part !== 0).slice(0, 3),
   };
 }

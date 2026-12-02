@@ -59,6 +59,8 @@ function fill(results) {
     n1: (v) => v.toFixed(1),
     s: (v) => `${v.toFixed(1)} s`,
     yesno: (v) => (v ? "yes" : "no"),
+    w: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2),   // a weight, with its sign
+    p: (v) => (v < 0.001 ? "< 0.001" : v.toFixed(v < 0.01 ? 3 : 2)),       // a p-value
   };
   let pending = 0;
   for (const el of document.querySelectorAll("[data-r]")) {

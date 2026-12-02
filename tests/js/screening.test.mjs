@@ -65,6 +65,13 @@ test("answers switch to the fusion model only when enough are given", async () =
   assert.equal(few.model, "audio_only");
 });
 
+test("an answer with weight 0 is never shown as a reason", async () => {
+  const zero = spec(["fever", "haemoptysis", "audio_score"], [1, 0, 1]);
+  const r = await screen(coughs(5), { fever: 1, haemoptysis: 1 }, { ...models({ tb: 0.5 }), fusion: zero });
+  assert.equal(r.model, "fusion");
+  assert.deepEqual(r.topReasons.map(([f]) => f), ["fever", "audio_score"]);
+});
+
 test("answered fraction and what counts as an answer", () => {
   assert.equal(answeredFraction(fusion, null), 0);
   assert.equal(answeredFraction(fusion, { age: 1, fever: 0 }), 0.5);
