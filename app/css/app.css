@@ -55,6 +55,8 @@
 }
 
 * { box-sizing: border-box; }
+/* `hidden` must win over classes that set display (e.g. .banner is flex) */
+[hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; }
 

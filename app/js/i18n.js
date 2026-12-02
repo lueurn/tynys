@@ -334,16 +334,16 @@ const TEXT = {
   about_trained_on: { kk: "ТБ моделі оқытылған деректер", ru: "Модель ТБ обучена на", en: "TB model trained on" },
   about_trained_detector: { kk: "Жөтел детекторы оқытылған деректер", ru: "Детектор кашля обучен на", en: "Cough detector trained on" },
   about_oof: {
-    kk: "Сезімталдық / ерекшелік (кросс-валидация)",
-    ru: "Чувствительность / специфичность (кросс-валидация)",
-    en: "Sensitivity / specificity (cross-validation)",
+    kk: "Сезімталдық / ерекшелік (кросс-валидация, бір жазба)",
+    ru: "Чувствительность / специфичность (кросс-валидация, одна запись)",
+    en: "Sensitivity / specificity (cross-validation, one recording)",
   },
   about_pending: { kk: "әлі өлшенбеген", ru: "ещё не измерено", en: "not measured yet" },
   about_credits: { kk: "Деректер мен кітапханалар", ru: "Данные и библиотеки", en: "Data and libraries" },
   about_credits_text: {
-    kk: "Оқыту деректері: CIDRZ Zambia TB cough dataset (ODbL), TBscreen (Вашингтон университеті), ESC-50 (CC BY-NC) және Coswara (IISc, CC BY 4.0). Үлгі жазба: Coswara (CC BY 4.0). Модельдерді іске қосу: ONNX Runtime Web (MIT). Толық сілтемелер README файлында.",
-    ru: "Данные для обучения: CIDRZ Zambia TB cough dataset (ODbL), TBscreen (Вашингтонский университет), ESC-50 (CC BY-NC) и Coswara (IISc, CC BY 4.0). Пробная запись: Coswara (CC BY 4.0). Запуск моделей: ONNX Runtime Web (MIT). Полные ссылки в файле README.",
-    en: "Training data: CIDRZ Zambia TB cough dataset (ODbL), TBscreen (University of Washington), ESC-50 (CC BY-NC) and Coswara (IISc, CC BY 4.0). Sample recording: Coswara (CC BY 4.0). Model runtime: ONNX Runtime Web (MIT). Full citations are in the README.",
+    kk: "Оқыту деректері: CIDRZ Zambia TB cough dataset (ODbL), ESC-50 (CC BY-NC) және Coswara (IISc, CC BY 4.0). Басқа елде тексеру: TBscreen (Вашингтон университеті). Үлгі жазба: Coswara (CC BY 4.0). Модельдерді іске қосу: ONNX Runtime Web (MIT). Толық сілтемелер README файлында.",
+    ru: "Данные для обучения: CIDRZ Zambia TB cough dataset (ODbL), ESC-50 (CC BY-NC) и Coswara (IISc, CC BY 4.0). Проверка в другой стране: TBscreen (Вашингтонский университет). Пробная запись: Coswara (CC BY 4.0). Запуск моделей: ONNX Runtime Web (MIT). Полные ссылки в файле README.",
+    en: "Training data: CIDRZ Zambia TB cough dataset (ODbL), ESC-50 (CC BY-NC) and Coswara (IISc, CC BY 4.0). Test in another country: TBscreen (University of Washington). Sample recording: Coswara (CC BY 4.0). Model runtime: ONNX Runtime Web (MIT). Full citations are in the README.",
   },
 };
 

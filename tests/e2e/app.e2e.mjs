@@ -10,6 +10,7 @@
 
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { startServer } from "../../scripts/serve.mjs";
@@ -64,6 +65,9 @@ await test("loads models under the content security policy", async (page) => {
   await page.goto(`http://127.0.0.1:${PORT}/`);
   await ready(page);
   assert.equal(await page.isDisabled("#btn-new"), false);
+  // the yellow DEMO banner is visible exactly when the models are demo models
+  const cfg = JSON.parse(readFileSync(new URL("../../app/models/pipeline_config.json", import.meta.url), "utf8"));
+  assert.equal(await page.isVisible("#demo-banner"), /SYNTHETIC|DEMO/i.test(cfg.note || ""));
 });
 
 await test("browser result = Python result on the same recording", async (page) => {
@@ -94,9 +98,14 @@ await test("full flow with the microphone stops by itself and shows a result", a
   await page.click('label[for="q-sex_male-0"]');
   await page.fill("#q-weight", "52");
   await page.fill("#q-height", "172");
-  for (const f of ["haemoptysis", "fever", "night_sweats", "weight_loss"]) await page.click(`label[for="q-${f}-0"]`);
+  // The app asks exactly the trained fusion model's features, so answer every
+  // yes/no question that model lists (the Zambia model has more than 8).
+  const asked = JSON.parse(readFileSync(`${ROOT}app/models/fusion_model.json`, "utf8")).features
+    .filter((f) => f !== "audio_score");
+  const special = ["age", "sex_male", "bmi", "cough_weeks"];
+  for (const f of asked.filter((f) => !special.includes(f))) await page.click(`label[for="q-${f}-0"]`);
   await page.click('label[for="q-cough_weeks-2"]');
-  assert.match(await page.textContent("#q-progress"), /8/);
+  assert.match(await page.textContent("#q-progress"), new RegExp(`\\b${asked.length}\\b`));
   assert.equal(await page.getAttribute("#q-model", "data-model"), "fusion");
   await page.click("#btn-q-next");
   await page.click("#btn-rec");
