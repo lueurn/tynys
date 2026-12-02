@@ -3,22 +3,25 @@
     "audio_score"
   ],
   "median": {
-    "audio_score": -0.20064714029431344
+    "audio_score": -1.2545397500000002
   },
   "mean": {
-    "audio_score": -0.11565171507187189
+    "audio_score": -1.2809009066221173
   },
   "std": {
-    "audio_score": 0.35329611818978784
+    "audio_score": 1.57556352471466
   },
   "coef": {
-    "audio_score": 0.05679907919319156
+    "audio_score": 0.11570343516195192
   },
-  "intercept": -0.7890391626050707,
-  "threshold_logit": -0.7860445796536134,
-  "high_risk_logit": -0.7792676409952672,
+  "intercept": -1.6629942765478742,
+  "threshold_logit": -1.7318705406764732,
+  "high_risk_logit": -1.5480508605041137,
   "regularisation_C": 0.001,
-  "oof_sensitivity": 0.9,
-  "oof_specificity": 0.8,
-  "n_sessions": 160
+  "sign_rules": {
+    "audio_score": 1
+  },
+  "oof_sensitivity": 0.9033816425120773,
+  "oof_specificity": 0.24839006439742412,
+  "n_sessions": 1294
 }

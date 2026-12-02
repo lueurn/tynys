@@ -1,7 +1,7 @@
 {
-  "model_version": "0.2.0",
-  "exported_utc": "2026-12-01 17:50",
-  "note": "TB model: SYNTHETIC DEMO, its results are meaningless. Cough detector: trained on ESC-50 + Coswara.",
+  "model_version": "0.3.0",
+  "exported_utc": "2026-12-02 04:07",
+  "note": "Cough detector: ESC-50 + Coswara. TB model: Zambia (CIDRZ), 5-fold cross-validation by person.",
   "signal": {
     "SAMPLE_RATE": 16000,
     "CLIP_SAMPLES": 8000,
@@ -28,8 +28,8 @@
   },
   "detector": {
     "file": "cough_detector.onnx",
-    "threshold_logit": 1.5786339044570923,
-    "parity_max_abs_diff": 1.4722347259521484e-05,
+    "threshold_logit": 1.6281269788742065,
+    "parity_max_abs_diff": 1.4647841453552246e-05,
     "trained_on": [
       "esc50",
       "coswara"
@@ -37,9 +37,9 @@
   },
   "tb_model": {
     "file": "tb_cough.onnx",
-    "parity_max_abs_diff": 1.3828277587890625e-05,
+    "parity_max_abs_diff": 2.7179718017578125e-05,
     "trained_on": [
-      "synthetic_tb"
+      "zambia"
     ]
   },
   "fusion": "fusion_model.json",

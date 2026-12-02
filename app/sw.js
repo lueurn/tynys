@@ -8,7 +8,7 @@
 //     timeout, so a new model is picked up when there is internet, and the
 //     cached copy is used when there is none.
 
-const CACHE = "tynys-v2";
+const CACHE = "tynys-v3";
 const NETWORK_TIMEOUT_MS = 3000;
 
 const FILES = [

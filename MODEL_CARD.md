@@ -1,8 +1,8 @@
 # Model card: Tynys TB cough triage
 
 *Format after Mitchell et al., "Model Cards for Model Reporting" (2019).
-Numbers marked PENDING are filled in by `python -m tynys.report` after the
-training on real data; they are never estimated by hand.*
+Every number below is copied, rounded, from `docs/results.json`, which
+`python -m tynys.report` writes from the training runs; none is estimated.*
 
 ## Model details
 
@@ -12,12 +12,14 @@ training on real data; they are never estimated by hand.*
   97,523 trainable weights, ONNX opset 18, 1.1 MB each).
   (3) is a logistic regression over the answers to the app's questions plus
   the averaged cough score, with regularisation chosen by nested
-  cross-validation.
+  cross-validation and **sign rules** from medical knowledge: a symptom or
+  risk factor can only raise the risk, a higher BMI can only lower it, a more
+  TB-like cough can only raise it; age and sex are free (`tynys/clinical.py`).
 * **Input**: 5 coughs recorded on a phone (16 kHz mono after resampling,
   each cough a 0.5 s window), plus answers to up to 12 routine questions.
 * **Output**: risk on a logistic scale, a decision ("refer for a TB test" or
   not), three risk levels and the three strongest reasons.
-* **Version**: 0.2.0 (December 2026, see "Version history"). Developers: the Tynys team
+* **Version**: 0.3.0 (December 2026, see "Version history"). Developers: the Tynys team
   (INFOMATRIX-ASIA 2027). Licence: MIT for code; model weights for
   non-commercial research only (training data licences).
 
@@ -41,9 +43,9 @@ training on real data; they are never estimated by hand.*
 
 | Model | Data | Notes |
 |---|---|---|
-| Cough detector | ESC-50 (coughs vs 49 other sound classes), Coswara (coughs vs speech/breathing of the same people) | threshold chosen on a separate validation fold for <= 2 % false accepts |
-| TB cough model | Zambia, Google + CIDRZ (adults with TB symptoms, 3 clinics, 3 phones + recorder, culture/Xpert reference) | 5-fold cross-validation split by person |
-| Risk model | same people, answers mapped to the app's questions | weights and threshold from out-of-fold scores only |
+| Cough detector | ESC-50 (coughs vs 49 other sound classes), Coswara (coughs vs speech/breathing of the same people), with simulated room echo and noise | threshold chosen on a separate validation fold so that 10 % of non-cough sounds pass |
+| TB cough model | Zambia, Google + CIDRZ (adults with TB symptoms, 3 clinics, 3 phones + recorder, culture/Xpert reference): 364 people with usable recordings, 60 with TB, 1,294 recordings | 5-fold cross-validation split by person; the app's model is then trained on all of them |
+| Risk model | same people, answers mapped to the app's 12 questions | weights and threshold from out-of-fold scores only; sign rules as above |
 | External test | TBscreen, Kenya (other country, 3 other microphones) | never used for training |
 
 ## Evaluation (all per person, 95 % bootstrap confidence intervals)
@@ -51,20 +53,35 @@ training on real data; they are never estimated by hand.*
 | Measure | Result |
 |---|---|
 | Cough detector AUROC, held-out recordings (ESC-50 + Coswara, 1,161 clips) | 0.91 (0.89-0.94) |
-| Cough detector: non-cough sounds accepted / real coughs accepted | 14 % / 81 % |
-| Cough detector, simulated room with echo and noise: recordings that can give a result (3 of 5 coughs accepted) | 78 % (version 0.1: 1 %) |
-| TB cough model AUROC, cross-validation | PENDING |
-| Cough + questions: sensitivity / specificity at the chosen threshold | PENDING |
-| Unseen phone (leave-one-phone-out) AUROC | PENDING |
-| External test (Kenya) AUROC | PENDING |
-| Meets WHO triage target (sens >= 90 %, spec >= 70 %)? | PENDING |
+| Cough detector: non-cough sounds accepted / real coughs accepted | 14 % / 82 % |
+| Cough detector, simulated room with echo and noise: recordings that can give a result (3 of 5 coughs accepted) | 75 % (version 0.1: 1 %) |
+| Cough only AUROC, cross-validation (Zambia, 364 people, 60 with TB) | 0.73 (0.65-0.80) |
+| Questions only AUROC | 0.78 (0.71-0.84) |
+| Cough + questions AUROC | 0.80 (0.74-0.86) |
+| Cough + questions: sensitivity / specificity at the app's threshold, one recording (1,294 recordings) | 90 % / 41 % |
+| The same, averaging each person's recordings (bootstrap CI) | 90 % / 46 % (41-52 %) |
+| The same without sign rules: AUROC, specificity per recording | 0.80 (0.73-0.86), 41 % |
+| Unseen phone (trained without it), AUROC for phones A / B / C | 0.73 / 0.71 / 0.72 (heard in training: 0.74 / 0.72 / 0.75) |
+| External test (Kenya, 40 people, 35 with TB) AUROC | 0.78 (0.59-0.95) |
+| Meets WHO triage target (sens >= 90 %, spec >= 70 %)? | **No** (specificity 41 %) |
 
 Reference point: in the CODA TB DREAM Challenge the best cough-only AUROC was
 0.69-0.74 and the best cough + clinical AUROC 0.83; no team met the WHO
-target. We expect results in this range, not better.
+target. Tynys is in this range, measured on fewer people from one country.
 
 ## Version history
 
+* **0.3.0** (2 Dec 2026): the first models trained on real TB data. The TB
+  cough model and the question weights were trained on the Zambia data (5-fold
+  cross-validation by person, then on all of it for the app), and the
+  detector was retrained on the same computer. The first fit of the question
+  weights gave negative weights to coughing blood, previous TB and chest pain,
+  so the app would have said "coughing blood: yes, lowered the risk". In this
+  cohort these differences could be chance (for coughing blood: 3 TB among 38
+  people who answered yes; Fisher's exact test in `docs/results.json`), so the
+  weights are now fitted with sign rules. AUROC is the same with and without
+  them (0.80). With the rules, six questions get weight 0 in the final model:
+  the app still asks them, but they do not move the result.
 * **0.2.0** (1 Dec 2026): the first test with a laptop in an ordinary room
   showed that the 0.1 cough detector rejected every cough. Cause: it was
   trained on clean recordings made close to the mouth and used a very
@@ -95,6 +112,12 @@ target. We expect results in this range, not better.
 * Cough sound alone carries weak information about TB (published AUROC
   about 0.7); the questions add most of the accuracy.
 * Labels come from sputum tests, which themselves miss some TB.
-* Phone microphones differ; results can drop on a phone the model has not
-  heard (we measure this with the leave-one-phone-out test).
+* Phone microphones differ; on a phone the model has not heard, the cough
+  model's AUROC dropped by 0.00-0.03 (leave-one-phone-out test).
+* The Kenya test is small: only 40 people had forced coughs with audio, and
+  only 5 of them did not have TB, so its specificity cannot be measured.
+* With the sign rules, six questions (coughing blood, fever, weight loss,
+  chest pain, shortness of breath, previous TB) have weight 0 in this
+  cohort: given the other answers, they added nothing. A health worker should
+  still follow the national rules for these symptoms.
 * The model sees 0.5 s cough windows and does not use breathing or speech.

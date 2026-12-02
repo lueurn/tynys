@@ -1,24 +1,24 @@
 {
-  "generated_utc": "2026-12-01 17:51",
+  "generated_utc": "2026-12-02 04:47",
   "synthetic": false,
   "detector": {
     "n_test_clips": 1161,
     "n_test_coughs": 238,
-    "clip_auroc": 0.9127252200988738,
+    "clip_auroc": 0.912943725702632,
     "clip_auroc_ci95": [
-      0.8880547003362823,
-      0.9353172001706298
+      0.8873053541404934,
+      0.9354185218147941
     ],
-    "cough_acceptance_rate": 0.8067226890756303,
-    "false_accept_rate": 0.13542795232936078,
+    "cough_acceptance_rate": 0.8235294117647058,
+    "false_accept_rate": 0.1419284940411701,
     "false_accept_target": 0.1,
     "false_accept_by_source": {
-      "coswara:breathing-deep": 0.10077519379844961,
-      "coswara:breathing-shallow": 0.1557377049180328,
-      "coswara:counting-fast": 0.27835051546391754,
-      "coswara:counting-normal": 0.20270270270270271,
+      "coswara:breathing-deep": 0.13178294573643412,
+      "coswara:breathing-shallow": 0.16393442622950818,
+      "coswara:counting-fast": 0.24742268041237114,
+      "coswara:counting-normal": 0.20945945945945946,
       "coswara:vowel-a": 0.047619047619047616,
-      "coswara:vowel-e": 0.016666666666666666,
+      "coswara:vowel-e": 0.03333333333333333,
       "coswara:vowel-o": 0.05555555555555555,
       "esc50:airplane": 0.0,
       "esc50:breathing": 0.0,
@@ -30,10 +30,10 @@
       "esc50:chirping_birds": 0.0,
       "esc50:church_bells": 0.0,
       "esc50:clapping": 0.0,
-      "esc50:clock_tick": 0.2608695652173913,
+      "esc50:clock_tick": 0.30434782608695654,
       "esc50:cow": 0.0,
       "esc50:crackling_fire": 0.0,
-      "esc50:dog": 0.15789473684210525,
+      "esc50:dog": 0.10526315789473684,
       "esc50:door_wood_creaks": 0.0,
       "esc50:door_wood_knock": 0.0,
       "esc50:drinking_sipping": 0.0,
@@ -41,14 +41,14 @@
       "esc50:frog": 0.0,
       "esc50:glass_breaking": 0.5,
       "esc50:hand_saw": 0.0,
-      "esc50:hen": 0.45,
+      "esc50:hen": 0.55,
       "esc50:insects": 0.0,
       "esc50:keyboard_typing": 0.0,
       "esc50:mouse_click": 0.0,
       "esc50:pig": 0.0,
       "esc50:pouring_water": 0.0,
       "esc50:rain": 0.0,
-      "esc50:rooster": 0.0,
+      "esc50:rooster": 0.25,
       "esc50:sea_waves": 0.0,
       "esc50:sheep": 0.0,
       "esc50:siren": 0.0,
@@ -58,61 +58,62 @@
       "esc50:toilet_flush": 0.0,
       "esc50:vacuum_cleaner": 0.0,
       "esc50:washing_machine": 0.0,
-      "esc50:water_drops": 0.17647058823529413
+      "esc50:water_drops": 0.11764705882352941
     },
     "robustness": {
       "clean": {
-        "clip_auroc": 0.9127252200988738,
-        "cough_acceptance_rate": 0.8067226890756303,
-        "false_accept_rate": 0.13542795232936078,
-        "session_success": 0.9471130049075421
+        "clip_auroc": 0.912943725702632,
+        "cough_acceptance_rate": 0.8235294117647058,
+        "false_accept_rate": 0.1419284940411701,
+        "session_success": 0.9585641370926791
       },
       "noise_30db": {
-        "clip_auroc": 0.8921174103444195,
-        "cough_acceptance_rate": 0.6848739495798319,
-        "false_accept_rate": 0.06067172264355363,
-        "session_success": 0.8163409732640526
+        "clip_auroc": 0.8894225078980671,
+        "cough_acceptance_rate": 0.6974789915966386,
+        "false_accept_rate": 0.06933911159263272,
+        "session_success": 0.8335687319637932
       },
       "noise_20db": {
-        "clip_auroc": 0.8636934730555277,
-        "cough_acceptance_rate": 0.5126050420168067,
-        "false_accept_rate": 0.035752979414951244,
-        "session_success": 0.523624441798942
+        "clip_auroc": 0.8596556715860776,
+        "cough_acceptance_rate": 0.5084033613445378,
+        "false_accept_rate": 0.03683640303358613,
+        "session_success": 0.515753335693367
       },
       "noise_10db": {
-        "clip_auroc": 0.8318826989083824,
-        "cough_acceptance_rate": 0.226890756302521,
-        "false_accept_rate": 0.010834236186348862,
-        "session_success": 0.08065782198773747
+        "clip_auroc": 0.8299707748754973,
+        "cough_acceptance_rate": 0.29411764705882354,
+        "false_accept_rate": 0.016251354279523293,
+        "session_success": 0.1553853662728007
       },
       "small_room": {
-        "clip_auroc": 0.9144277429281572,
-        "cough_acceptance_rate": 0.8151260504201681,
-        "false_accept_rate": 0.09967497291440953,
-        "session_success": 0.9530397304125089
+        "clip_auroc": 0.9157296721505503,
+        "cough_acceptance_rate": 0.8319327731092437,
+        "false_accept_rate": 0.09750812567713976,
+        "session_success": 0.9636902101075703
       },
       "medium_room": {
-        "clip_auroc": 0.9134899897120278,
-        "cough_acceptance_rate": 0.7815126050420168,
-        "false_accept_rate": 0.05850487540628386,
-        "session_success": 0.9268958543188814
+        "clip_auroc": 0.9133761847100704,
+        "cough_acceptance_rate": 0.7857142857142857,
+        "false_accept_rate": 0.06067172264355363,
+        "session_success": 0.9305200214196466
       },
       "large_room": {
-        "clip_auroc": 0.9087283884301283,
-        "cough_acceptance_rate": 0.7016806722689075,
-        "false_accept_rate": 0.03683640303358613,
-        "session_success": 0.8391363989752942
+        "clip_auroc": 0.909870990649781,
+        "cough_acceptance_rate": 0.7310924369747899,
+        "false_accept_rate": 0.03791982665222102,
+        "session_success": 0.8755467405395203
       },
       "room_and_noise": {
-        "clip_auroc": 0.9048817793639666,
-        "cough_acceptance_rate": 0.6596638655462185,
-        "false_accept_rate": 0.03683640303358613,
-        "session_success": 0.7796411171890021
+        "clip_auroc": 0.9034296275389896,
+        "cough_acceptance_rate": 0.6386554621848739,
+        "false_accept_rate": 0.035752979414951244,
+        "session_success": 0.7469579951844588
       }
     },
     "baseline": {
       "name": "detector_v0.1",
       "threshold_logit": 3.5654163360595703,
+      "note": "Cough detector version 0.1 (clean training, 2 % false-accept threshold), measured on 1 Dec 2026 on the held-out test fold under data.TEST_CONDITIONS. Its checkpoint is not published; train_detector --compare uses these numbers only when the test set is the same.",
       "robustness": {
         "clean": {
           "clip_auroc": 0.9245518359022916,
@@ -163,6 +164,1510 @@
           "session_success": 0.009840703342556557
         }
       }
+    }
+  },
+  "tb_cv": {
+    "per_participant": {
+      "n_participants": 364,
+      "n_tb": 60,
+      "auroc": 0.7378289473684211,
+      "auroc_ci95": [
+        0.6610608080963342,
+        0.8044659149394096
+      ],
+      "sensitivity": 0.9,
+      "specificity": 0.3980263157894737,
+      "specificity_ci95": [
+        0.34183129942911017,
+        0.4515154682274247
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 61.7,
+          "tests_saved_per_100": 38.3,
+          "tb_caught_per_100": 4.5,
+          "tb_missed_per_100": 0.5
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 63.2,
+          "tests_saved_per_100": 36.8,
+          "tb_caught_per_100": 9.0,
+          "tb_missed_per_100": 1.0
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 66.2,
+          "tests_saved_per_100": 33.8,
+          "tb_caught_per_100": 18.0,
+          "tb_missed_per_100": 2.0
+        }
+      ]
+    },
+    "by_device": {
+      "Phone A": {
+        "n_participants": 342,
+        "n_tb": 54,
+        "auroc": 0.7404192386831275,
+        "auroc_ci95": [
+          0.6658713439751747,
+          0.8069584839559066
+        ],
+        "sensitivity": 0.9074074074074074,
+        "specificity": 0.40625,
+        "specificity_ci95": [
+          0.3498189972571598,
+          0.46233638424413787
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 60.9,
+            "tests_saved_per_100": 39.1,
+            "tb_caught_per_100": 4.54,
+            "tb_missed_per_100": 0.46
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 62.5,
+            "tests_saved_per_100": 37.5,
+            "tb_caught_per_100": 9.07,
+            "tb_missed_per_100": 0.93
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 65.6,
+            "tests_saved_per_100": 34.4,
+            "tb_caught_per_100": 18.15,
+            "tb_missed_per_100": 1.85
+          }
+        ]
+      },
+      "Phone B": {
+        "n_participants": 350,
+        "n_tb": 58,
+        "auroc": 0.7184104865375531,
+        "auroc_ci95": [
+          0.6510609544338662,
+          0.791734851518302
+        ],
+        "sensitivity": 0.9137931034482759,
+        "specificity": 0.2671232876712329,
+        "specificity_ci95": [
+          0.21450958641014603,
+          0.31864406779661014
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 74.2,
+            "tests_saved_per_100": 25.8,
+            "tb_caught_per_100": 4.57,
+            "tb_missed_per_100": 0.43
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 75.1,
+            "tests_saved_per_100": 24.9,
+            "tb_caught_per_100": 9.14,
+            "tb_missed_per_100": 0.86
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 76.9,
+            "tests_saved_per_100": 23.1,
+            "tb_caught_per_100": 18.28,
+            "tb_missed_per_100": 1.72
+          }
+        ]
+      },
+      "Phone C": {
+        "n_participants": 357,
+        "n_tb": 60,
+        "auroc": 0.7508417508417509,
+        "auroc_ci95": [
+          0.6803539365354946,
+          0.8157768726962116
+        ],
+        "sensitivity": 0.9,
+        "specificity": 0.4612794612794613,
+        "specificity_ci95": [
+          0.4072464189746737,
+          0.517750197005516
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 55.7,
+            "tests_saved_per_100": 44.3,
+            "tb_caught_per_100": 4.5,
+            "tb_missed_per_100": 0.5
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 57.5,
+            "tests_saved_per_100": 42.5,
+            "tb_caught_per_100": 9.0,
+            "tb_missed_per_100": 1.0
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 61.1,
+            "tests_saved_per_100": 38.9,
+            "tb_caught_per_100": 18.0,
+            "tb_missed_per_100": 2.0
+          }
+        ]
+      },
+      "Recorder": {
+        "n_participants": 245,
+        "n_tb": 35,
+        "auroc": 0.6778231292517006,
+        "auroc_ci95": [
+          0.5742826127849713,
+          0.7797863326514711
+        ],
+        "sensitivity": 0.9142857142857143,
+        "specificity": 0.20476190476190476,
+        "specificity_ci95": [
+          0.15276785714285715,
+          0.26416481687014426
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 80.1,
+            "tests_saved_per_100": 19.9,
+            "tb_caught_per_100": 4.57,
+            "tb_missed_per_100": 0.43
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 80.7,
+            "tests_saved_per_100": 19.3,
+            "tb_caught_per_100": 9.14,
+            "tb_missed_per_100": 0.86
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 81.9,
+            "tests_saved_per_100": 18.1,
+            "tb_caught_per_100": 18.29,
+            "tb_missed_per_100": 1.71
+          }
+        ]
+      }
+    }
+  },
+  "fusion": {
+    "audio_only": {
+      "Phone A": {
+        "n_participants": 342,
+        "n_tb": 54,
+        "auroc": 0.7255015432098766,
+        "auroc_ci95": [
+          0.645056161877749,
+          0.7989557134545087
+        ],
+        "sensitivity": 0.9074074074074074,
+        "specificity": 0.23958333333333334,
+        "specificity_ci95": [
+          0.18661971830985916,
+          0.29110266581255545
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 76.8,
+            "tests_saved_per_100": 23.2,
+            "tb_caught_per_100": 4.54,
+            "tb_missed_per_100": 0.46
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 77.5,
+            "tests_saved_per_100": 22.5,
+            "tb_caught_per_100": 9.07,
+            "tb_missed_per_100": 0.93
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 79.0,
+            "tests_saved_per_100": 21.0,
+            "tb_caught_per_100": 18.15,
+            "tb_missed_per_100": 1.85
+          }
+        ]
+      },
+      "Phone B": {
+        "n_participants": 350,
+        "n_tb": 58,
+        "auroc": 0.7087269721303732,
+        "auroc_ci95": [
+          0.6378604381009604,
+          0.7857368282389255
+        ],
+        "sensitivity": 0.9137931034482759,
+        "specificity": 0.23972602739726026,
+        "specificity_ci95": [
+          0.19096380295429208,
+          0.28920548322024575
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 76.8,
+            "tests_saved_per_100": 23.2,
+            "tb_caught_per_100": 4.57,
+            "tb_missed_per_100": 0.43
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 77.6,
+            "tests_saved_per_100": 22.4,
+            "tb_caught_per_100": 9.14,
+            "tb_missed_per_100": 0.86
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 79.1,
+            "tests_saved_per_100": 20.9,
+            "tb_caught_per_100": 18.28,
+            "tb_missed_per_100": 1.72
+          }
+        ]
+      },
+      "Phone C": {
+        "n_participants": 357,
+        "n_tb": 60,
+        "auroc": 0.7378787878787879,
+        "auroc_ci95": [
+          0.661335525830559,
+          0.807546620902017
+        ],
+        "sensitivity": 0.9,
+        "specificity": 0.31313131313131315,
+        "specificity_ci95": [
+          0.2611683848797251,
+          0.3655377261864117
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 69.8,
+            "tests_saved_per_100": 30.2,
+            "tb_caught_per_100": 4.5,
+            "tb_missed_per_100": 0.5
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 70.8,
+            "tests_saved_per_100": 29.2,
+            "tb_caught_per_100": 9.0,
+            "tb_missed_per_100": 1.0
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 72.9,
+            "tests_saved_per_100": 27.1,
+            "tb_caught_per_100": 18.0,
+            "tb_missed_per_100": 2.0
+          }
+        ]
+      },
+      "Recorder": {
+        "n_participants": 245,
+        "n_tb": 35,
+        "auroc": 0.655374149659864,
+        "auroc_ci95": [
+          0.5451441346945158,
+          0.7643483365949119
+        ],
+        "sensitivity": 0.9142857142857143,
+        "specificity": 0.1,
+        "specificity_ci95": [
+          0.06073360159224645,
+          0.14351907230196703
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 90.1,
+            "tests_saved_per_100": 9.9,
+            "tb_caught_per_100": 4.57,
+            "tb_missed_per_100": 0.43
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 90.1,
+            "tests_saved_per_100": 9.9,
+            "tb_caught_per_100": 9.14,
+            "tb_missed_per_100": 0.86
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 90.3,
+            "tests_saved_per_100": 9.7,
+            "tb_caught_per_100": 18.29,
+            "tb_missed_per_100": 1.71
+          }
+        ]
+      }
+    },
+    "clinical_only": {
+      "Phone A": {
+        "n_participants": 342,
+        "n_tb": 54,
+        "auroc": 0.766428755144033,
+        "auroc_ci95": [
+          0.6974648228372572,
+          0.8352843679313631
+        ],
+        "sensitivity": 0.9074074074074074,
+        "specificity": 0.3819444444444444,
+        "specificity_ci95": [
+          0.32525951557093424,
+          0.4396039461242187
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 63.3,
+            "tests_saved_per_100": 36.7,
+            "tb_caught_per_100": 4.54,
+            "tb_missed_per_100": 0.46
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 64.7,
+            "tests_saved_per_100": 35.3,
+            "tb_caught_per_100": 9.07,
+            "tb_missed_per_100": 0.93
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 67.6,
+            "tests_saved_per_100": 32.4,
+            "tb_caught_per_100": 18.15,
+            "tb_missed_per_100": 1.85
+          }
+        ]
+      },
+      "Phone B": {
+        "n_participants": 350,
+        "n_tb": 58,
+        "auroc": 0.7760687293339632,
+        "auroc_ci95": [
+          0.7101133417298059,
+          0.8377343998535202
+        ],
+        "sensitivity": 0.9137931034482759,
+        "specificity": 0.3732876712328767,
+        "specificity_ci95": [
+          0.31632214741566733,
+          0.4247576124829571
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 64.1,
+            "tests_saved_per_100": 35.9,
+            "tb_caught_per_100": 4.57,
+            "tb_missed_per_100": 0.43
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 65.5,
+            "tests_saved_per_100": 34.5,
+            "tb_caught_per_100": 9.14,
+            "tb_missed_per_100": 0.86
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 68.4,
+            "tests_saved_per_100": 31.6,
+            "tb_caught_per_100": 18.28,
+            "tb_missed_per_100": 1.72
+          }
+        ]
+      },
+      "Phone C": {
+        "n_participants": 357,
+        "n_tb": 60,
+        "auroc": 0.7791526374859709,
+        "auroc_ci95": [
+          0.7184283620183017,
+          0.8391113667835755
+        ],
+        "sensitivity": 0.9,
+        "specificity": 0.4175084175084175,
+        "specificity_ci95": [
+          0.3639269746646796,
+          0.47423822262821347
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 59.8,
+            "tests_saved_per_100": 40.2,
+            "tb_caught_per_100": 4.5,
+            "tb_missed_per_100": 0.5
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 61.4,
+            "tests_saved_per_100": 38.6,
+            "tb_caught_per_100": 9.0,
+            "tb_missed_per_100": 1.0
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 64.6,
+            "tests_saved_per_100": 35.4,
+            "tb_caught_per_100": 18.0,
+            "tb_missed_per_100": 2.0
+          }
+        ]
+      },
+      "Recorder": {
+        "n_participants": 245,
+        "n_tb": 35,
+        "auroc": 0.7574149659863946,
+        "auroc_ci95": [
+          0.6678488988493526,
+          0.8444194117751405
+        ],
+        "sensitivity": 0.9142857142857143,
+        "specificity": 0.32857142857142857,
+        "specificity_ci95": [
+          0.2669902912621359,
+          0.39049151343705796
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 68.4,
+            "tests_saved_per_100": 31.6,
+            "tb_caught_per_100": 4.57,
+            "tb_missed_per_100": 0.43
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 69.6,
+            "tests_saved_per_100": 30.4,
+            "tb_caught_per_100": 9.14,
+            "tb_missed_per_100": 0.86
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 72.0,
+            "tests_saved_per_100": 28.0,
+            "tb_caught_per_100": 18.29,
+            "tb_missed_per_100": 1.71
+          }
+        ]
+      }
+    },
+    "fusion": {
+      "Phone A": {
+        "n_participants": 342,
+        "n_tb": 54,
+        "auroc": 0.7955246913580247,
+        "auroc_ci95": [
+          0.7342247469975645,
+          0.8566079616037771
+        ],
+        "sensitivity": 0.9074074074074074,
+        "specificity": 0.4236111111111111,
+        "specificity_ci95": [
+          0.3674875603951828,
+          0.48070511644966074
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 59.3,
+            "tests_saved_per_100": 40.7,
+            "tb_caught_per_100": 4.54,
+            "tb_missed_per_100": 0.46
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 60.9,
+            "tests_saved_per_100": 39.1,
+            "tb_caught_per_100": 9.07,
+            "tb_missed_per_100": 0.93
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 64.3,
+            "tests_saved_per_100": 35.7,
+            "tb_caught_per_100": 18.15,
+            "tb_missed_per_100": 1.85
+          }
+        ]
+      },
+      "Phone B": {
+        "n_participants": 350,
+        "n_tb": 58,
+        "auroc": 0.7939891355692017,
+        "auroc_ci95": [
+          0.7289567623987854,
+          0.8558763137049333
+        ],
+        "sensitivity": 0.9137931034482759,
+        "specificity": 0.386986301369863,
+        "specificity_ci95": [
+          0.32866883116883117,
+          0.4414186530895626
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 62.8,
+            "tests_saved_per_100": 37.2,
+            "tb_caught_per_100": 4.57,
+            "tb_missed_per_100": 0.43
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 64.3,
+            "tests_saved_per_100": 35.7,
+            "tb_caught_per_100": 9.14,
+            "tb_missed_per_100": 0.86
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 67.3,
+            "tests_saved_per_100": 32.7,
+            "tb_caught_per_100": 18.28,
+            "tb_missed_per_100": 1.72
+          }
+        ]
+      },
+      "Phone C": {
+        "n_participants": 357,
+        "n_tb": 60,
+        "auroc": 0.8094276094276094,
+        "auroc_ci95": [
+          0.7507578430458067,
+          0.8646052084346217
+        ],
+        "sensitivity": 0.9,
+        "specificity": 0.4444444444444444,
+        "specificity_ci95": [
+          0.39070602761252665,
+          0.5017667844522968
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 57.3,
+            "tests_saved_per_100": 42.7,
+            "tb_caught_per_100": 4.5,
+            "tb_missed_per_100": 0.5
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 59.0,
+            "tests_saved_per_100": 41.0,
+            "tb_caught_per_100": 9.0,
+            "tb_missed_per_100": 1.0
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 62.4,
+            "tests_saved_per_100": 37.6,
+            "tb_caught_per_100": 18.0,
+            "tb_missed_per_100": 2.0
+          }
+        ]
+      },
+      "Recorder": {
+        "n_participants": 245,
+        "n_tb": 35,
+        "auroc": 0.7620408163265306,
+        "auroc_ci95": [
+          0.665422401518747,
+          0.8557813319370031
+        ],
+        "sensitivity": 0.9142857142857143,
+        "specificity": 0.319047619047619,
+        "specificity_ci95": [
+          0.25590106635071086,
+          0.38499496981891346
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 69.3,
+            "tests_saved_per_100": 30.7,
+            "tb_caught_per_100": 4.57,
+            "tb_missed_per_100": 0.43
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 70.4,
+            "tests_saved_per_100": 29.6,
+            "tb_caught_per_100": 9.14,
+            "tb_missed_per_100": 0.86
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 72.8,
+            "tests_saved_per_100": 27.2,
+            "tb_caught_per_100": 18.29,
+            "tb_missed_per_100": 1.71
+          }
+        ]
+      }
+    }
+  },
+  "pooled_sessions": {
+    "audio_only": {
+      "sensitivity": 0.9033816425120773,
+      "specificity": 0.24839006439742412,
+      "n_sessions": 1294,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 75.9,
+          "tests_saved_per_100": 24.1,
+          "tb_caught_per_100": 4.52,
+          "tb_missed_per_100": 0.48
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 76.7,
+          "tests_saved_per_100": 23.3,
+          "tb_caught_per_100": 9.03,
+          "tb_missed_per_100": 0.97
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 78.2,
+          "tests_saved_per_100": 21.8,
+          "tb_caught_per_100": 18.07,
+          "tb_missed_per_100": 1.93
+        }
+      ]
+    },
+    "clinical_only": {
+      "sensitivity": 0.9033816425120773,
+      "specificity": 0.37994480220791166,
+      "n_sessions": 1294,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 63.4,
+          "tests_saved_per_100": 36.6,
+          "tb_caught_per_100": 4.52,
+          "tb_missed_per_100": 0.48
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 64.8,
+          "tests_saved_per_100": 35.2,
+          "tb_caught_per_100": 9.03,
+          "tb_missed_per_100": 0.97
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 67.7,
+          "tests_saved_per_100": 32.3,
+          "tb_caught_per_100": 18.07,
+          "tb_missed_per_100": 1.93
+        }
+      ]
+    },
+    "fusion": {
+      "sensitivity": 0.9033816425120773,
+      "specificity": 0.4093836246550138,
+      "n_sessions": 1294,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 60.6,
+          "tests_saved_per_100": 39.4,
+          "tb_caught_per_100": 4.52,
+          "tb_missed_per_100": 0.48
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 62.2,
+          "tests_saved_per_100": 37.8,
+          "tb_caught_per_100": 9.03,
+          "tb_missed_per_100": 0.97
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 65.3,
+          "tests_saved_per_100": 34.7,
+          "tb_caught_per_100": 18.07,
+          "tb_missed_per_100": 1.93
+        }
+      ]
+    }
+  },
+  "variants_per_participant": {
+    "audio_only": {
+      "n_participants": 364,
+      "n_tb": 60,
+      "auroc": 0.7266447368421053,
+      "auroc_ci95": [
+        0.645404127560115,
+        0.7972123342424527
+      ],
+      "sensitivity": 0.9,
+      "specificity": 0.2565789473684211,
+      "specificity_ci95": [
+        0.20666129032258065,
+        0.3032330207152427
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 75.1,
+          "tests_saved_per_100": 24.9,
+          "tb_caught_per_100": 4.5,
+          "tb_missed_per_100": 0.5
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 75.9,
+          "tests_saved_per_100": 24.1,
+          "tb_caught_per_100": 9.0,
+          "tb_missed_per_100": 1.0
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 77.5,
+          "tests_saved_per_100": 22.5,
+          "tb_caught_per_100": 18.0,
+          "tb_missed_per_100": 2.0
+        }
+      ]
+    },
+    "clinical_only": {
+      "n_participants": 364,
+      "n_tb": 60,
+      "auroc": 0.7771655701754386,
+      "auroc_ci95": [
+        0.7122117262023708,
+        0.8408673333383869
+      ],
+      "sensitivity": 0.9,
+      "specificity": 0.41118421052631576,
+      "specificity_ci95": [
+        0.3573196450702465,
+        0.46714337537671613
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 60.4,
+          "tests_saved_per_100": 39.6,
+          "tb_caught_per_100": 4.5,
+          "tb_missed_per_100": 0.5
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 62.0,
+          "tests_saved_per_100": 38.0,
+          "tb_caught_per_100": 9.0,
+          "tb_missed_per_100": 1.0
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 65.1,
+          "tests_saved_per_100": 34.9,
+          "tb_caught_per_100": 18.0,
+          "tb_missed_per_100": 2.0
+        }
+      ]
+    },
+    "fusion": {
+      "n_participants": 364,
+      "n_tb": 60,
+      "auroc": 0.8026315789473685,
+      "auroc_ci95": [
+        0.7406959695485169,
+        0.8610202454599115
+      ],
+      "sensitivity": 0.9,
+      "specificity": 0.46381578947368424,
+      "specificity_ci95": [
+        0.40763434850466107,
+        0.5196143358005454
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 55.4,
+          "tests_saved_per_100": 44.6,
+          "tb_caught_per_100": 4.5,
+          "tb_missed_per_100": 0.5
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 57.3,
+          "tests_saved_per_100": 42.7,
+          "tb_caught_per_100": 9.0,
+          "tb_missed_per_100": 1.0
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 60.9,
+          "tests_saved_per_100": 39.1,
+          "tb_caught_per_100": 18.0,
+          "tb_missed_per_100": 2.0
+        }
+      ]
+    }
+  },
+  "weights": {
+    "with_sign_rules": {
+      "age": -0.24551230261179582,
+      "sex_male": 0.02963668340271916,
+      "bmi": -0.5461675771543418,
+      "cough_weeks": 0.673352676083751,
+      "haemoptysis": 0.0,
+      "fever": 0.0,
+      "night_sweats": 0.2697879358179748,
+      "weight_loss": 0.0,
+      "chest_pain": 0.0,
+      "short_breath": 0.0,
+      "prev_tb": 0.0,
+      "smoker": 0.11850538562290866,
+      "audio_score": 0.5511746639438715
+    },
+    "sign_rules": {
+      "age": 0,
+      "sex_male": 0,
+      "bmi": -1,
+      "cough_weeks": 1,
+      "haemoptysis": 1,
+      "fever": 1,
+      "night_sweats": 1,
+      "weight_loss": 1,
+      "chest_pain": 1,
+      "short_breath": 1,
+      "prev_tb": 1,
+      "smoker": 1,
+      "audio_score": 1
+    },
+    "n_zero_with_sign_rules": 6,
+    "without_sign_rules": {
+      "age": -0.18327792959350767,
+      "sex_male": 0.12999798977763247,
+      "bmi": -0.4387558320603849,
+      "cough_weeks": 0.5919057232175357,
+      "haemoptysis": -0.2907411441018217,
+      "fever": 0.07124886869113739,
+      "night_sweats": 0.25631531507736727,
+      "weight_loss": 0.021789749936399053,
+      "chest_pain": -0.13703133778214102,
+      "short_breath": -0.07751404088398557,
+      "prev_tb": -0.15036818854316084,
+      "smoker": 0.08360284679447613,
+      "audio_score": 0.5013899998684234
+    }
+  },
+  "questions_vs_tb": {
+    "sex_male": {
+      "n_yes": 178,
+      "tb_yes": 45,
+      "n_no": 186,
+      "tb_no": 15,
+      "tb_rate_yes": 0.25280898876404495,
+      "tb_rate_no": 0.08064516129032258,
+      "fisher_p": 9.058900134953588e-06,
+      "not_answered": 0
+    },
+    "haemoptysis": {
+      "n_yes": 38,
+      "tb_yes": 3,
+      "n_no": 290,
+      "tb_no": 54,
+      "tb_rate_yes": 0.07894736842105263,
+      "tb_rate_no": 0.18620689655172415,
+      "fisher_p": 0.11474126359757712,
+      "not_answered": 36
+    },
+    "fever": {
+      "n_yes": 139,
+      "tb_yes": 34,
+      "n_no": 225,
+      "tb_no": 26,
+      "tb_rate_yes": 0.2446043165467626,
+      "tb_rate_no": 0.11555555555555555,
+      "fisher_p": 0.0020624159917210184,
+      "not_answered": 0
+    },
+    "night_sweats": {
+      "n_yes": 138,
+      "tb_yes": 38,
+      "n_no": 226,
+      "tb_no": 22,
+      "tb_rate_yes": 0.2753623188405797,
+      "tb_rate_no": 0.09734513274336283,
+      "fisher_p": 1.7052596071040856e-05,
+      "not_answered": 0
+    },
+    "weight_loss": {
+      "n_yes": 232,
+      "tb_yes": 47,
+      "n_no": 132,
+      "tb_no": 13,
+      "tb_rate_yes": 0.2025862068965517,
+      "tb_rate_no": 0.09848484848484848,
+      "fisher_p": 0.012039153276151631,
+      "not_answered": 0
+    },
+    "chest_pain": {
+      "n_yes": 235,
+      "tb_yes": 38,
+      "n_no": 129,
+      "tb_no": 22,
+      "tb_rate_yes": 0.16170212765957448,
+      "tb_rate_no": 0.17054263565891473,
+      "fisher_p": 0.8828382863999842,
+      "not_answered": 0
+    },
+    "short_breath": {
+      "n_yes": 124,
+      "tb_yes": 26,
+      "n_no": 240,
+      "tb_no": 34,
+      "tb_rate_yes": 0.20967741935483872,
+      "tb_rate_no": 0.14166666666666666,
+      "fisher_p": 0.10312359333060332,
+      "not_answered": 0
+    },
+    "prev_tb": {
+      "n_yes": 62,
+      "tb_yes": 9,
+      "n_no": 302,
+      "tb_no": 51,
+      "tb_rate_yes": 0.14516129032258066,
+      "tb_rate_no": 0.16887417218543047,
+      "fisher_p": 0.7115620963922413,
+      "not_answered": 0
+    },
+    "smoker": {
+      "n_yes": 78,
+      "tb_yes": 23,
+      "n_no": 286,
+      "tb_no": 37,
+      "tb_rate_yes": 0.2948717948717949,
+      "tb_rate_no": 0.12937062937062938,
+      "fisher_p": 0.0009526373821859262,
+      "not_answered": 0
+    }
+  },
+  "without_sign_rules": {
+    "pooled_sessions": {
+      "audio_only": {
+        "sensitivity": 0.9033816425120773,
+        "specificity": 0.24839006439742412,
+        "n_sessions": 1294,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 75.9,
+            "tests_saved_per_100": 24.1,
+            "tb_caught_per_100": 4.52,
+            "tb_missed_per_100": 0.48
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 76.7,
+            "tests_saved_per_100": 23.3,
+            "tb_caught_per_100": 9.03,
+            "tb_missed_per_100": 0.97
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 78.2,
+            "tests_saved_per_100": 21.8,
+            "tb_caught_per_100": 18.07,
+            "tb_missed_per_100": 1.93
+          }
+        ]
+      },
+      "clinical_only": {
+        "sensitivity": 0.9130434782608695,
+        "specificity": 0.3937442502299908,
+        "n_sessions": 1294,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 62.2,
+            "tests_saved_per_100": 37.8,
+            "tb_caught_per_100": 4.57,
+            "tb_missed_per_100": 0.43
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 63.7,
+            "tests_saved_per_100": 36.3,
+            "tb_caught_per_100": 9.13,
+            "tb_missed_per_100": 0.87
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 66.8,
+            "tests_saved_per_100": 33.2,
+            "tb_caught_per_100": 18.26,
+            "tb_missed_per_100": 1.74
+          }
+        ]
+      },
+      "fusion": {
+        "sensitivity": 0.9033816425120773,
+        "specificity": 0.41306347746090155,
+        "n_sessions": 1294,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 60.3,
+            "tests_saved_per_100": 39.7,
+            "tb_caught_per_100": 4.52,
+            "tb_missed_per_100": 0.48
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 61.9,
+            "tests_saved_per_100": 38.1,
+            "tb_caught_per_100": 9.03,
+            "tb_missed_per_100": 0.97
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 65.0,
+            "tests_saved_per_100": 35.0,
+            "tb_caught_per_100": 18.07,
+            "tb_missed_per_100": 1.93
+          }
+        ]
+      }
+    },
+    "per_participant": {
+      "audio_only": {
+        "n_participants": 364,
+        "n_tb": 60,
+        "auroc": 0.7266447368421053,
+        "auroc_ci95": [
+          0.645404127560115,
+          0.7972123342424527
+        ],
+        "sensitivity": 0.9,
+        "specificity": 0.2565789473684211,
+        "specificity_ci95": [
+          0.20666129032258065,
+          0.3032330207152427
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 75.1,
+            "tests_saved_per_100": 24.9,
+            "tb_caught_per_100": 4.5,
+            "tb_missed_per_100": 0.5
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 75.9,
+            "tests_saved_per_100": 24.1,
+            "tb_caught_per_100": 9.0,
+            "tb_missed_per_100": 1.0
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 77.5,
+            "tests_saved_per_100": 22.5,
+            "tb_caught_per_100": 18.0,
+            "tb_missed_per_100": 2.0
+          }
+        ]
+      },
+      "clinical_only": {
+        "n_participants": 364,
+        "n_tb": 60,
+        "auroc": 0.7807565789473684,
+        "auroc_ci95": [
+          0.7156213668018788,
+          0.845094441940308
+        ],
+        "sensitivity": 0.9,
+        "specificity": 0.4506578947368421,
+        "specificity_ci95": [
+          0.39332142857142854,
+          0.5066154383144356
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 56.7,
+            "tests_saved_per_100": 43.3,
+            "tb_caught_per_100": 4.5,
+            "tb_missed_per_100": 0.5
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 58.4,
+            "tests_saved_per_100": 41.6,
+            "tb_caught_per_100": 9.0,
+            "tb_missed_per_100": 1.0
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 61.9,
+            "tests_saved_per_100": 38.1,
+            "tb_caught_per_100": 18.0,
+            "tb_missed_per_100": 2.0
+          }
+        ]
+      },
+      "fusion": {
+        "n_participants": 364,
+        "n_tb": 60,
+        "auroc": 0.7992872807017544,
+        "auroc_ci95": [
+          0.7319850237211258,
+          0.8594861280310941
+        ],
+        "sensitivity": 0.9,
+        "specificity": 0.45723684210526316,
+        "specificity_ci95": [
+          0.4013372425629291,
+          0.5121347558631295
+        ],
+        "meets_who_minimum": false,
+        "impact": [
+          {
+            "prevalence": 0.05,
+            "referred_per_100": 56.1,
+            "tests_saved_per_100": 43.9,
+            "tb_caught_per_100": 4.5,
+            "tb_missed_per_100": 0.5
+          },
+          {
+            "prevalence": 0.1,
+            "referred_per_100": 57.8,
+            "tests_saved_per_100": 42.2,
+            "tb_caught_per_100": 9.0,
+            "tb_missed_per_100": 1.0
+          },
+          {
+            "prevalence": 0.2,
+            "referred_per_100": 61.4,
+            "tests_saved_per_100": 38.6,
+            "tb_caught_per_100": 18.0,
+            "tb_missed_per_100": 2.0
+          }
+        ]
+      }
+    }
+  },
+  "external": {
+    "codec": {
+      "n_participants": 33,
+      "n_tb": 28,
+      "auroc": 0.6571428571428571,
+      "auroc_ci95": [
+        0.45610400444938826,
+        0.8572751322751322
+      ],
+      "sensitivity": 0.9285714285714286,
+      "specificity": 0.0,
+      "specificity_ci95": [
+        0.0,
+        0.0
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 99.6,
+          "tests_saved_per_100": 0.4,
+          "tb_caught_per_100": 4.64,
+          "tb_missed_per_100": 0.36
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 99.3,
+          "tests_saved_per_100": 0.7,
+          "tb_caught_per_100": 9.29,
+          "tb_missed_per_100": 0.71
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 98.6,
+          "tests_saved_per_100": 1.4,
+          "tb_caught_per_100": 18.57,
+          "tb_missed_per_100": 1.43
+        }
+      ]
+    },
+    "pixel": {
+      "n_participants": 38,
+      "n_tb": 33,
+      "auroc": 0.8303030303030303,
+      "auroc_ci95": [
+        0.6486486486486487,
+        0.9705882352941176
+      ],
+      "sensitivity": 0.9090909090909091,
+      "specificity": 0.2,
+      "specificity_ci95": [
+        0.0,
+        0.6666666666666666
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 80.5,
+          "tests_saved_per_100": 19.5,
+          "tb_caught_per_100": 4.55,
+          "tb_missed_per_100": 0.45
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 81.1,
+          "tests_saved_per_100": 18.9,
+          "tb_caught_per_100": 9.09,
+          "tb_missed_per_100": 0.91
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 82.2,
+          "tests_saved_per_100": 17.8,
+          "tb_caught_per_100": 18.18,
+          "tb_missed_per_100": 1.82
+        }
+      ]
+    },
+    "yeti": {
+      "n_participants": 28,
+      "n_tb": 24,
+      "auroc": 0.7291666666666666,
+      "auroc_ci95": [
+        0.5152083333333333,
+        1.0
+      ],
+      "sensitivity": 0.9166666666666666,
+      "specificity": 0.25,
+      "specificity_ci95": [
+        0.0,
+        1.0
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 75.8,
+          "tests_saved_per_100": 24.2,
+          "tb_caught_per_100": 4.58,
+          "tb_missed_per_100": 0.42
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 76.7,
+          "tests_saved_per_100": 23.3,
+          "tb_caught_per_100": 9.17,
+          "tb_missed_per_100": 0.83
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 78.3,
+          "tests_saved_per_100": 21.7,
+          "tb_caught_per_100": 18.33,
+          "tb_missed_per_100": 1.67
+        }
+      ]
+    },
+    "per_participant": {
+      "n_participants": 40,
+      "n_tb": 35,
+      "auroc": 0.7828571428571428,
+      "auroc_ci95": [
+        0.5945945945945946,
+        0.9459459459459459
+      ],
+      "sensitivity": 0.9142857142857143,
+      "specificity": 0.2,
+      "specificity_ci95": [
+        0.0,
+        0.6666666666666666
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 80.6,
+          "tests_saved_per_100": 19.4,
+          "tb_caught_per_100": 4.57,
+          "tb_missed_per_100": 0.43
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 81.1,
+          "tests_saved_per_100": 18.9,
+          "tb_caught_per_100": 9.14,
+          "tb_missed_per_100": 0.86
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 82.3,
+          "tests_saved_per_100": 17.7,
+          "tb_caught_per_100": 18.29,
+          "tb_missed_per_100": 1.71
+        }
+      ]
+    }
+  },
+  "unseen_phone": {
+    "Phone A": {
+      "n_participants": 342,
+      "n_tb": 54,
+      "auroc": 0.7310956790123457,
+      "auroc_ci95": [
+        0.654958904109589,
+        0.7981253507434497
+      ],
+      "sensitivity": 0.9074074074074074,
+      "specificity": 0.3923611111111111,
+      "specificity_ci95": [
+        0.3368421052631579,
+        0.45142820847851334
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 62.3,
+          "tests_saved_per_100": 37.7,
+          "tb_caught_per_100": 4.54,
+          "tb_missed_per_100": 0.46
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 63.8,
+          "tests_saved_per_100": 36.2,
+          "tb_caught_per_100": 9.07,
+          "tb_missed_per_100": 0.93
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 66.8,
+          "tests_saved_per_100": 33.2,
+          "tb_caught_per_100": 18.15,
+          "tb_missed_per_100": 1.85
+        }
+      ]
+    },
+    "Phone B": {
+      "n_participants": 350,
+      "n_tb": 58,
+      "auroc": 0.7147496457250827,
+      "auroc_ci95": [
+        0.647260652233385,
+        0.7867492976599683
+      ],
+      "sensitivity": 0.9137931034482759,
+      "specificity": 0.3116438356164384,
+      "specificity_ci95": [
+        0.2566473063973064,
+        0.36770654352806414
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 70.0,
+          "tests_saved_per_100": 30.0,
+          "tb_caught_per_100": 4.57,
+          "tb_missed_per_100": 0.43
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 71.1,
+          "tests_saved_per_100": 28.9,
+          "tb_caught_per_100": 9.14,
+          "tb_missed_per_100": 0.86
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 73.3,
+          "tests_saved_per_100": 26.7,
+          "tb_caught_per_100": 18.28,
+          "tb_missed_per_100": 1.72
+        }
+      ]
+    },
+    "Phone C": {
+      "n_participants": 357,
+      "n_tb": 60,
+      "auroc": 0.7236251402918069,
+      "auroc_ci95": [
+        0.6501456129868137,
+        0.7928702567021985
+      ],
+      "sensitivity": 0.9,
+      "specificity": 0.28619528619528617,
+      "specificity_ci95": [
+        0.23410279396384284,
+        0.33800277108715476
+      ],
+      "meets_who_minimum": false,
+      "impact": [
+        {
+          "prevalence": 0.05,
+          "referred_per_100": 72.3,
+          "tests_saved_per_100": 27.7,
+          "tb_caught_per_100": 4.5,
+          "tb_missed_per_100": 0.5
+        },
+        {
+          "prevalence": 0.1,
+          "referred_per_100": 73.2,
+          "tests_saved_per_100": 26.8,
+          "tb_caught_per_100": 9.0,
+          "tb_missed_per_100": 1.0
+        },
+        {
+          "prevalence": 0.2,
+          "referred_per_100": 75.1,
+          "tests_saved_per_100": 24.9,
+          "tb_caught_per_100": 18.0,
+          "tb_missed_per_100": 2.0
+        }
+      ]
     }
   }
 }

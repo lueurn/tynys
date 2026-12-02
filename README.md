@@ -7,12 +7,12 @@ be sent for a TB test (GeneXpert or sputum). The app explains its decision.
 
 > **Status: research prototype for INFOMATRIX-ASIA 2027 (AI Solutions).**
 > Tynys is **not a medical device** and must not be used to diagnose or to
-> rule out tuberculosis. In `app/models/` the **cough detector is trained on
-> real open data** (ESC-50 + Coswara), while the **TB model is still a demo
-> model trained on synthetic sounds** until the Zambia training in
-> `docs/DATA.md` has been run; the app shows a yellow "demo" banner while this
-> is the case. Every accuracy number that has not been measured on real data
-> is marked **PENDING**.
+> rule out tuberculosis. Every model in `app/models/` (version 0.3.0) is
+> trained on real open data: the cough detector on ESC-50 + Coswara, the TB
+> cough model and the weights of the questions on the Zambia data (364
+> people, 60 of them with TB). The results below are measured, but on one
+> small cohort, and Tynys does **not yet reach the WHO target** for a triage
+> test (specificity 41 % instead of 70 %).
 
 | Home | Questions | Recording | Result |
 |---|---|---|---|
@@ -53,6 +53,11 @@ answers to questions (age, sex, BMI, cough duration, blood, fever, night sweats,
   Each answer's contribution `w · (x − mean) / std` is shown to the health
   worker. If fewer than 75 % of the questions are answered, the cough-only
   model is used.
+* **Sign rules from medicine**: the weights are fitted with limits, so a
+  symptom (coughing blood, fever, night sweats, ...) can only raise the risk
+  and a higher BMI can only lower it. Without them, chance patterns in a small
+  cohort made "coughing blood: yes" *lower* the risk. The rules cost no
+  accuracy (AUROC 0.80 with and without them); see `tynys/clinical.py`.
 * **Threshold** chosen on out-of-fold scores so that at least 90 % of people
   with TB are referred (the WHO minimum sensitivity).
 * **Privacy by design**: no server, no account, no analytics. The page's
@@ -98,18 +103,29 @@ After training, `python -m tynys.report` collects every measured number into
 | What | Data | Result |
 |---|---|---|
 | Cough detector, AUROC cough vs other sound (held-out recordings) | ESC-50 + Coswara | **0.91** (95 % CI 0.89–0.94) |
-| Cough detector: other sounds accepted / real coughs accepted | ESC-50 + Coswara | **14 %** / **81 %** |
-| Cough detector in a simulated room with echo and noise: recordings that can give a result, v0.1 → v0.2 | ESC-50 + Coswara, simulated room | **1 % → 78 %** |
-| TB cough model, AUROC (5-fold CV by person) | Zambia | PENDING |
-| Cough + questions: sensitivity / specificity | Zambia | PENDING |
-| Unseen phone (train on 2 phones, test on the 3rd) | Zambia | PENDING |
-| Other country (train Zambia, test Kenya) | TBscreen | PENDING |
+| Cough detector: other sounds accepted / real coughs accepted | ESC-50 + Coswara | **14 %** / **82 %** |
+| Cough detector in a simulated room with echo and noise: recordings that can give a result, v0.1 → v0.2 | ESC-50 + Coswara, simulated room | **1 % → 75 %** |
+| Cough only, AUROC (5-fold cross-validation by person) | Zambia, 364 people (60 with TB) | **0.73** (0.65–0.80) |
+| Questions only, AUROC | Zambia | **0.78** (0.71–0.84) |
+| Cough + questions, AUROC | Zambia | **0.80** (0.74–0.86) |
+| Cough + questions at the app's threshold, one recording: sensitivity / specificity (WHO target ≥ 90 % / ≥ 70 %) | Zambia, 1,294 recordings | **90 % / 41 %** |
+| Unseen phone: cough model trained without that phone, AUROC on it (in brackets: the same phone heard in training) | Zambia, phones A / B / C | **0.73 / 0.71 / 0.72** (0.74 / 0.72 / 0.75) |
+| Other country: cough model trained on Zambia, tested in Kenya, AUROC | TBscreen, 40 people (35 with TB) | **0.78** (0.59–0.95) |
 | Browser = Python (same recording) | demo recording | identical events; logits differ by < 4·10⁻⁵ |
 | Analysis time for 5 coughs | headless Chromium on a cloud test computer (not yet on a phone) | 0.55 s |
 
+All numbers are copied from the run outputs into `docs/results.json` by
+`python -m tynys.report`; the brackets are 95 % confidence intervals (bootstrap
+over people). What it means in practice, at 10 % TB among the people tested:
+out of 100 people, 62 are sent for a test instead of 100, 9 of the 10 with TB
+are among them, and 1 is missed.
+
 For comparison: in the CODA TB DREAM Challenge (2,143 people, 7 countries) the
 best cough-only models reached AUROC 0.69–0.74 and the best cough + clinical
-model 0.83; none reached the WHO triage target.
+model 0.83; none reached the WHO triage target. Tynys is in the same range,
+on fewer people from one country, and does not reach the target either. The
+Kenya test is small (only 40 people had forced coughs with audio, 5 of them
+without TB), so its confidence interval is wide.
 
 ## Tests
 
@@ -120,8 +136,8 @@ npm test
 npm run test:e2e
 ```
 
-`python -m pytest` runs 71 tests (signal processing, models, metrics,
-adapters, downloads, export, report), `npm test` runs 18 JavaScript unit tests
+`python -m pytest` runs 78 tests (signal processing, models, metrics,
+adapters, downloads, sign rules, export, report), `npm test` runs 19 JavaScript unit tests
 and `npm run test:e2e` runs the real app in Chromium (offline mode, browser =
 Python). `tests/test_js_parity.py` runs the same recordings through Python and
 JavaScript and requires the same answer. GitHub Actions runs everything on
@@ -136,7 +152,7 @@ every push (`.github/workflows/tests.yml`).
 | `app/` | the phone app (HTML/CSS/JavaScript, no framework, no build step), models, service worker |
 | `app/vendor/ort/` | ONNX Runtime Web 1.31.1 (MIT), so the app runs offline |
 | `tests/` | Python, JavaScript and browser tests |
-| `scripts/` | demo pipeline, cough-detector data and TBscreen downloaders, local server, screenshots, PDF builder |
+| `scripts/` | demo pipeline, downloaders (cough-detector data, Zambia from Kaggle, TBscreen), local server, screenshots, PDF builder |
 | `docker/coda/` | container for the CODA TB DREAM benchmark (submitted by an adult, see its README) |
 | `docs/` | documentation, data recipe, model card, consent form, screenshots |
 

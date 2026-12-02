@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <!--
   Source of docs/Tynys_Documentation.pdf. Build it with:   node scripts/build_docs.mjs
-  * data-r="path/in/results.json" + data-f="auc|ci|pct|pp|int|date"
+  * data-r="path/in/results.json" + data-f="auc|ci|pct|int|n1|s|yesno|w|p" (see fill() in build_docs.mjs)
       the value is filled from docs/results.json; missing -> "PENDING".
   * data-show-if / data-hide-if="path": show or hide a block depending on
       whether that result exists.
@@ -37,12 +37,15 @@
     village health posts have no X-ray or laboratory. Tynys is a phone app that helps a feldsher decide, in
     about a minute and without internet, who should travel for a confirmatory TB test. It records five
     coughs, rejects other sounds with a small neural network, scores each cough with a second network
-    trained on open clinical data from Zambia and Kenya, and combines this score with routine questions in a
-    transparent logistic regression that shows why it decided. The decision threshold targets the WHO
-    minimum of 90&nbsp;% sensitivity. Both networks run on the phone; the browser reproduces our Python
-    reference to within 4·10<sup>−5</sup>. On people never seen in training, cough plus questions reached
-    AUROC <span data-r="variants_per_participant/fusion/auroc" data-f="auc"></span>. Tynys speaks Kazakh,
-    Russian and English, sends no data and is a research prototype, not a medical device.</p>
+    trained on open clinical data from Zambia, and combines this score with routine questions in a
+    transparent logistic regression that shows why it decided. Both networks run on the phone. On
+    <span data-r="tb_cv/per_participant/n_participants" data-f="int"></span> people never seen in training,
+    cough plus questions reached AUROC <span data-r="variants_per_participant/fusion/auroc" data-f="auc"></span>;
+    at the app’s threshold one recording gave <span data-r="pooled_sessions/fusion/sensitivity" data-f="pct"></span>
+    sensitivity but only <span data-r="pooled_sessions/fusion/specificity" data-f="pct"></span> specificity,
+    below the WHO target of 70&nbsp;%.
+    Tynys speaks Kazakh, Russian and English, sends no data and is a research prototype, not a medical
+    device.</p>
   </div>
 
   <div class="meta">
@@ -53,7 +56,7 @@
     <div><span>Video</span> <span class="todo">youtu.be/…</span></div>
     <div><span>Try the app</span> <a href="https://lueurn.github.io/tynys/">lueurn.github.io/tynys</a></div>
   </div>
-  <div class="notice">Version 0.2 · built <span data-r="build/date"></span>. Every accuracy number in this
+  <div class="notice">Version 0.3 · built <span data-r="build/date"></span>. Every accuracy number in this
   document is inserted by the code from held-out data (<span class="mono">python -m tynys.report</span>);
   a <span class="pending">PENDING</span> mark means the number has not been measured yet.</div>
 </section>
@@ -114,8 +117,8 @@
     <div class="shot"><img src="../screenshots/en-5-result.png" alt=""><div class="cap"><b><span class="step">4</span>Result</b>refer or not, risk scale, the three main reasons</div></div>
     <div class="shot"><img src="../screenshots/en-7-about.png" alt=""><div class="cap"><b><span class="step">5</span>Transparency</b>which models, trained on what, how accurate</div></div>
   </div>
-  <figcaption><b>Figure 2.</b> Real screenshots (English interface; Kazakh and Russian are identical in
-  layout). The yellow banner appears while the app runs demo models.</figcaption>
+  <figcaption><b>Figure 2.</b> Real screenshots with the trained models and an invented patient (English
+  interface; Kazakh and Russian are identical in layout).</figcaption>
 
   <div class="langs">
     <figure><img src="../screenshots/kk-5-result.png" alt="Result screen in Kazakh"><figcaption>Kazakh</figcaption></figure>
@@ -202,14 +205,18 @@
       honest reasons such as “night sweats: yes — raised the risk” (Figure 6). Unanswered questions take the
       training median; if fewer than 75&nbsp;% are answered, the app switches to the cough-only model. The
       regularisation strength is chosen by nested cross-validation, split by person.</p>
+      <p><b>Sign rules.</b> Medicine knows the direction of some answers: coughing up blood, fever or night
+      sweats never make TB <i>less</i> likely, and a higher BMI never makes it more likely. The weights are
+      fitted with these directions as hard limits (L-BFGS-B with bounds, the same loss as scikit-learn);
+      the data decide only how strong each answer is. Section 5.4 shows why this was needed.</p>
       <p><b>Decision threshold.</b> The highest score that still refers at least 90&nbsp;% of the people with
       TB in the out-of-fold predictions. Missing TB is worse than one extra test, so the threshold follows the
       WHO sensitivity target and specificity is whatever remains, reported honestly.</p>
     </div>
     <figure style="margin:0">
       <img src="../screenshots/en-6b-reasons.png" alt="Contribution of each answer to the risk" style="width:100%; border:0.8px solid var(--line); border-radius:8px">
-      <figcaption><b>Figure 6.</b> Every answer’s push on the risk score, as the health worker sees it (demo
-      TB model, so the numbers mean nothing yet).</figcaption>
+      <figcaption><b>Figure 6.</b> Every answer’s push on the risk score, as the health worker sees it
+      (trained model, invented patient). Answers with weight 0 move nothing.</figcaption>
     </figure>
   </div>
 
@@ -221,6 +228,7 @@
     <tr><td>Two networks: detector, then TB model</td><td>one network for everything</td><td>garbage input (speech, noise) is stopped before it can produce a confident TB score</td></tr>
     <tr><td>Small CNN, 97,523 weights</td><td>large pretrained audio model</td><td>1.1&nbsp;MB, runs on cheap phones in under a second; less overfitting on a few hundred people</td></tr>
     <tr><td>Logistic regression for fusion</td><td>gradient boosting, deep fusion</td><td>every reason is visible; robust with small data and across clinics</td></tr>
+    <tr><td>Sign rules on the weights</td><td>whatever the data say</td><td>a small cohort can make a symptom look protective by chance; a health worker must never read “coughing blood lowered the risk”</td></tr>
     <tr><td>Threshold for 90&nbsp;% sensitivity</td><td>maximum accuracy</td><td>a missed TB case can infect others; an extra test costs a trip</td></tr>
     <tr><td>Splits by person</td><td>random split of clips</td><td>coughs of one person in training and test would inflate the results</td></tr>
     <tr><td>Web app (PWA), on-device</td><td>native app with a cloud server</td><td>installs from a link, one code base, offline, nothing leaves the phone, easy to audit</td></tr>
@@ -237,8 +245,8 @@
 
   <table>
     <tr><th style="width:20%">Dataset</th><th style="width:17%">Used for</th><th>Content</th><th style="width:14%">Licence</th></tr>
-    <tr><td><b>Zambia</b> (CIDRZ + Google Health AI)</td><td>TB model, questions</td><td>1,828 adults with TB symptoms in 3 Lusaka clinics; audio of 664 people recorded at once on a recorder and three phones (low, mid, high tier); culture / Xpert reference</td><td>ODbL</td></tr>
-    <tr><td><b>TBscreen</b> (Kenya)</td><td>external test only</td><td>149 people with TB and 46 with other lung disease in Nairobi; 3 microphones at once. Only 2.5&nbsp;GB of a 395&nbsp;GB archive is needed: our downloader reads the zip’s table of contents and fetches just the raw coughs with HTTP range requests</td><td>see dataset</td></tr>
+    <tr><td><b>Zambia</b> (CIDRZ + Google Health AI)</td><td>TB model, questions</td><td>1,828 adults with TB symptoms in 3 Lusaka clinics, recorded at once on a recorder and three phones (low, mid, high tier); culture / Xpert reference. Usable recordings with a lab result: <span data-r="tb_cv/per_participant/n_participants" data-f="int"></span> people, <span data-r="tb_cv/per_participant/n_tb" data-f="int"></span> with TB</td><td>ODbL</td></tr>
+    <tr><td><b>TBscreen</b> (Kenya)</td><td>external test only</td><td>149 people with TB and 46 with other lung disease in Nairobi; 3 microphones at once; raw forced coughs for <span data-r="external/per_participant/n_participants" data-f="int"></span> people who allowed it (<span data-r="external/per_participant/n_tb" data-f="int"></span> with TB). Only 2.5&nbsp;GB of a 395&nbsp;GB archive is needed: our downloader reads the zip’s table of contents and fetches just the raw coughs with HTTP range requests</td><td>see dataset</td></tr>
     <tr><td><b>ESC-50</b></td><td>cough detector</td><td>coughs and 49 other everyday sound classes</td><td>CC BY-NC 3.0</td></tr>
     <tr><td><b>Coswara</b></td><td>cough detector</td><td>coughs, breathing, counting and vowels of the same people, recorded on their own phones</td><td>CC BY 4.0</td></tr>
   </table>
@@ -278,7 +286,7 @@
     <tr><td>Analysis time for 5 coughs</td><td><span class="measured">0.55 s</span> in headless Chromium on a cloud test computer; on a budget Android phone: <span data-r="device/phone_seconds" data-f="s"></span></td></tr>
     <tr><td>Size on the phone</td><td class="measured">2 × 1.1 MB models + 15 MB inference engine, cached once</td></tr>
     <tr><td>Works with the network switched off</td><td class="measured">yes (automated browser test)</td></tr>
-    <tr><td>Automated tests</td><td class="measured">71 Python + 18 JavaScript + 4 browser tests, run on every change</td></tr>
+    <tr><td>Automated tests</td><td class="measured">78 Python + 19 JavaScript + 4 browser tests, run on every change</td></tr>
   </table>
   </div>
 
@@ -311,7 +319,7 @@
     of the detector accepted none of the coughs, so the app always asked to record again. A controlled
     experiment showed why: v0.1 had been trained on clean recordings made close to the mouth, and room echo
     or background noise pushed its scores below a very strict threshold (2&nbsp;% false accepts on clean
-    sounds). Version 0.2 adds random room echo, background noise and background sounds to every training clip,
+    sounds). Version 0.2 of the detector (the one in this app) adds random room echo, background noise and background sounds to every training clip,
     and its threshold is set on sounds heard both clean and in a simulated room. Both versions were tested on
     the same simulated conditions, using only the test people:</p>
     <table class="compact">
@@ -369,24 +377,32 @@
       <td class="num"><span data-r="variants_per_participant/fusion/specificity" data-f="pct"></span></td>
       <td class="num"><span data-r="variants_per_participant/fusion/meets_who_minimum" data-f="yesno"></span></td></tr>
   </table>
+  <p class="small">The rows average each person’s recordings (up to four devices), so that every person
+  counts once in the confidence intervals. The app decides from <i>one</i> recording, with one threshold
+  for all phones: at that threshold, over all <span data-r="pooled_sessions/fusion/n_sessions" data-f="int"></span>
+  recordings, sensitivity was <span data-r="pooled_sessions/fusion/sensitivity" data-f="pct"></span> and
+  specificity <span data-r="pooled_sessions/fusion/specificity" data-f="pct"></span>. Sections 5.4 and 5.5 use
+  these per-recording numbers.</p>
   </div>
 
   <div class="side">
     <div>
       <table class="compact">
-        <tr><th>Robustness test</th><th class="num">AUROC</th></tr>
-        <tr><td>Phone A never heard (low tier)</td><td class="num"><span data-r="unseen_phone/Phone A/auroc" data-f="auc"></span></td></tr>
-        <tr><td>Phone B never heard (mid tier)</td><td class="num"><span data-r="unseen_phone/Phone B/auroc" data-f="auc"></span></td></tr>
-        <tr><td>Phone C never heard (high tier)</td><td class="num"><span data-r="unseen_phone/Phone C/auroc" data-f="auc"></span></td></tr>
-        <tr><td>Kenya, cough only (other country)</td><td class="num"><span data-r="external/per_participant/auroc" data-f="auc"></span></td></tr>
+        <tr><th>Cough model, robustness test</th><th class="num">AUROC</th><th class="num">Phone heard in training</th></tr>
+        <tr><td>Phone A never heard (low tier)</td><td class="num"><span data-r="unseen_phone/Phone A/auroc" data-f="auc"></span></td><td class="num"><span data-r="tb_cv/by_device/Phone A/auroc" data-f="auc"></span></td></tr>
+        <tr><td>Phone B never heard (mid tier)</td><td class="num"><span data-r="unseen_phone/Phone B/auroc" data-f="auc"></span></td><td class="num"><span data-r="tb_cv/by_device/Phone B/auroc" data-f="auc"></span></td></tr>
+        <tr><td>Phone C never heard (high tier)</td><td class="num"><span data-r="unseen_phone/Phone C/auroc" data-f="auc"></span></td><td class="num"><span data-r="tb_cv/by_device/Phone C/auroc" data-f="auc"></span></td></tr>
+        <tr><td>Kenya: other country, other microphones</td><td class="num"><span data-r="external/per_participant/auroc" data-f="auc"></span> <span class="small" data-r="external/per_participant/auroc_ci95" data-f="ci" data-optional></span></td><td class="num">—</td></tr>
       </table>
-      <p class="small">For comparison, the CODA TB DREAM Challenge’s best models reached AUROC 0.69–0.74 with
-      cough only and 0.83 with cough and clinical data; none met the WHO target.</p>
+      <p class="small">A phone the model never heard costs little. The Kenya test has only
+      <span data-r="external/per_participant/n_participants" data-f="int"></span> people, most of them with TB,
+      so its interval is wide. For comparison, the CODA TB DREAM Challenge’s best models reached AUROC
+      0.69–0.74 with cough only and 0.83 with cough and clinical data; none met the WHO target.</p>
     </div>
     <div>
       <figure style="margin:0" data-show-if="variants_per_participant">
         <img src="../figures/roc.svg" alt="ROC curves" style="width:100%">
-        <figcaption><b>Figure 9.</b> ROC curves from out-of-fold predictions.</figcaption>
+        <figcaption><b>Figure 9.</b> ROC curves from out-of-fold predictions (one point per recording).</figcaption>
       </figure>
       <div class="box" data-hide-if="variants_per_participant" style="height:150px">
         <span class="pending">PENDING</span>
@@ -398,10 +414,49 @@
   </div>
 </section>
 
-<!-- ======================================================= 5.4 + 6 + 7 -->
+<!-- ======================================================= 5.4 + 5.5 + 6 + 7 -->
 <section class="page">
+  <div class="keep" data-show-if="weights/without_sign_rules">
+  <h3>5.4 A model that learned something medically wrong, and the fix</h3>
+  <p>The first fit of the question weights learned that coughing up blood <i>lowers</i> the risk of TB. In
+  the Zambia data only <span data-r="questions_vs_tb/haemoptysis/tb_yes" data-f="int"></span> of the
+  <span data-r="questions_vs_tb/haemoptysis/n_yes" data-f="int"></span> people who coughed up blood had TB.
+  With so few people this can be chance (Fisher’s exact test, p =
+  <span data-r="questions_vs_tb/haemoptysis/fisher_p" data-f="p"></span>), but the app would have told a health
+  worker “coughing up blood: yes — lowered the risk”. Previous TB and chest pain had the same problem. We
+  therefore fixed the allowed direction of every answer from medical knowledge (WHO and national symptom
+  lists), not from these data, and fitted the weights again within these limits (+: may only raise the risk,
+  −: may only lower it). Weights are per standard deviation of the answer.</p>
+  <table class="compact">
+    <tr><th style="width:24%">Answer</th><th class="num">People “yes”</th><th class="num">TB if yes</th><th class="num">TB if no</th><th class="num">p</th><th class="num">Rule</th><th class="num">Weight, data only</th><th class="num">Weight with rule</th></tr>
+    <tr><td>Coughing up blood</td><td class="num"><span data-r="questions_vs_tb/haemoptysis/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/haemoptysis/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/haemoptysis/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/haemoptysis/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/haemoptysis" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/haemoptysis" data-f="w"></span></b></td></tr>
+    <tr><td>Fever</td><td class="num"><span data-r="questions_vs_tb/fever/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/fever/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/fever/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/fever/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/fever" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/fever" data-f="w"></span></b></td></tr>
+    <tr><td>Night sweats</td><td class="num"><span data-r="questions_vs_tb/night_sweats/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/night_sweats" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/night_sweats" data-f="w"></span></b></td></tr>
+    <tr><td>Weight loss</td><td class="num"><span data-r="questions_vs_tb/weight_loss/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/weight_loss/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/weight_loss/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/weight_loss/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/weight_loss" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/weight_loss" data-f="w"></span></b></td></tr>
+    <tr><td>Chest pain</td><td class="num"><span data-r="questions_vs_tb/chest_pain/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/chest_pain/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/chest_pain/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/chest_pain/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/chest_pain" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/chest_pain" data-f="w"></span></b></td></tr>
+    <tr><td>Short of breath</td><td class="num"><span data-r="questions_vs_tb/short_breath/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/short_breath/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/short_breath/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/short_breath/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/short_breath" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/short_breath" data-f="w"></span></b></td></tr>
+    <tr><td>Had TB before</td><td class="num"><span data-r="questions_vs_tb/prev_tb/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/prev_tb/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/prev_tb/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/prev_tb/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/prev_tb" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/prev_tb" data-f="w"></span></b></td></tr>
+    <tr><td>Smokes</td><td class="num"><span data-r="questions_vs_tb/smoker/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/smoker/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/smoker/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/smoker/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/smoker" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/smoker" data-f="w"></span></b></td></tr>
+    <tr><td>Male</td><td class="num"><span data-r="questions_vs_tb/sex_male/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/sex_male/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/sex_male/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/sex_male/fisher_p" data-f="p"></span></td><td class="num">free</td><td class="num"><span data-r="weights/without_sign_rules/sex_male" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/sex_male" data-f="w"></span></b></td></tr>
+    <tr><td>Age (years)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">free</td><td class="num"><span data-r="weights/without_sign_rules/age" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/age" data-f="w"></span></b></td></tr>
+    <tr><td>Body-mass index</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">−</td><td class="num"><span data-r="weights/without_sign_rules/bmi" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/bmi" data-f="w"></span></b></td></tr>
+    <tr><td>Weeks of cough</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/cough_weeks" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/cough_weeks" data-f="w"></span></b></td></tr>
+    <tr><td>Cough score (TB model)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/audio_score" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/audio_score" data-f="w"></span></b></td></tr>
+  </table>
+  <p>Cross-validated, cough + questions reached AUROC
+  <span data-r="variants_per_participant/fusion/auroc" data-f="auc"></span> with the rules and
+  <span data-r="without_sign_rules/per_participant/fusion/auroc" data-f="auc"></span> without them, with
+  specificity <span data-r="pooled_sessions/fusion/specificity" data-f="pct"></span> and
+  <span data-r="without_sign_rules/pooled_sessions/fusion/specificity" data-f="pct"></span> at 90&nbsp;%
+  sensitivity: the rules cost no measurable accuracy.
+  <span data-r="weights/n_zero_with_sign_rules" data-f="int"></span> answers end with weight 0: given the other
+  answers, they add nothing in this cohort.
+  The app still asks them and never shows them as a reason, and national rules for these symptoms (for
+  example, coughing up blood) still apply.</p>
+  </div>
+
   <div class="keep">
-  <h3>5.4 What this means for 100 people with cough</h3>
+  <h3>5.5 What this means for 100 people with cough</h3>
   <p>Expected numbers per 100 adults with cough at a health post, if 10&nbsp;% of them have TB (an
   illustrative share; the real one differs between places, and the report also gives 5&nbsp;% and
   20&nbsp;%).</p>
@@ -409,11 +464,11 @@
     <tr><th style="width:36%">Rule</th><th class="num">Sent to the test</th><th class="num">Tests saved</th><th class="num">TB found</th><th class="num">TB missed</th></tr>
     <tr><td>Send everybody</td><td class="num">100</td><td class="num">0</td><td class="num">10</td><td class="num">0</td></tr>
     <tr><td>A test exactly at the WHO minimum (90 % / 70 %)</td><td class="num">36</td><td class="num">64</td><td class="num">9</td><td class="num">1</td></tr>
-    <tr><td><b>Tynys</b> (measured sensitivity and specificity)</td>
-      <td class="num"><span data-r="variants_per_participant/fusion/impact/1/referred_per_100" data-f="n1"></span></td>
-      <td class="num"><span data-r="variants_per_participant/fusion/impact/1/tests_saved_per_100" data-f="n1"></span></td>
-      <td class="num"><span data-r="variants_per_participant/fusion/impact/1/tb_caught_per_100" data-f="n1"></span></td>
-      <td class="num"><span data-r="variants_per_participant/fusion/impact/1/tb_missed_per_100" data-f="n1"></span></td></tr>
+    <tr><td><b>Tynys</b> (measured, one recording at the app’s threshold)</td>
+      <td class="num"><span data-r="pooled_sessions/fusion/impact/1/referred_per_100" data-f="n1"></span></td>
+      <td class="num"><span data-r="pooled_sessions/fusion/impact/1/tests_saved_per_100" data-f="n1"></span></td>
+      <td class="num"><span data-r="pooled_sessions/fusion/impact/1/tb_caught_per_100" data-f="n1"></span></td>
+      <td class="num"><span data-r="pooled_sessions/fusion/impact/1/tb_missed_per_100" data-f="n1"></span></td></tr>
   </table>
   </div>
 
@@ -441,6 +496,10 @@
     committee, together with the regional TB service.</li>
     <li><b>Cough sound is a weak signal.</b> Published cough-only models reach AUROC of about 0.7; most of the
     accuracy comes from the questions. We report both separately so nobody over-trusts the cough.</li>
+    <li><b>Small cohort, one city.</b> The TB model and the question weights come from
+    <span data-r="tb_cv/per_participant/n_participants" data-f="int"></span> people
+    (<span data-r="tb_cv/per_participant/n_tb" data-f="int"></span> with TB) in Lusaka; the confidence intervals
+    are wide, and specificity is below the WHO target.</li>
     <li><b>Reference tests are imperfect.</b> Sputum culture and Xpert miss some TB, so some “healthy” labels
     are wrong.</li>
     <li><b>Adults only.</b> Children, people living with HIV and drug-resistant TB were not evaluated
@@ -477,6 +536,8 @@
         <li>The hardest part of medical AI is not the network but honest measurement: one careless split
         can make a weak model look excellent.</li>
         <li>Explainability and simple models matter when the user is a health worker, not an engineer.</li>
+        <li>A model can learn something medically wrong from a small cohort; showing the reasons revealed it,
+        and medical sign rules fixed it without losing accuracy.</li>
         <li>Running AI on the device changes the design: size, speed, privacy and the exact same maths in
         two languages.</li>
       </ul>
@@ -486,7 +547,8 @@
   <h3>Next steps</h3>
   <table class="compact">
     <tr><th style="width:24%">When</th><th>Step</th></tr>
-    <tr><td>December 2026</td><td>Train on the Zambia data, run the robustness tests, update this document automatically.</td></tr>
+    <tr><td>Done, 1–2 Dec 2026</td><td>Trained on the Zambia data, ran the robustness tests, added the sign rules; this document was updated automatically.</td></tr>
+    <tr><td>December 2026</td><td>A team member repeats the whole training (<span class="mono">docs/DATA.md</span>) and checks that the numbers match.</td></tr>
     <tr><td>January 2027</td><td>Usability test with health workers; native-speaker review of the Kazakh texts; timing on budget Android phones.</td></tr>
     <tr><td>Spring 2027</td><td>Submit the CODA benchmark container through the supervisor; present the results to the regional TB service.</td></tr>
     <tr><td>Later</td><td>A prospective study at health posts, approved by an ethics committee, before any clinical use.</td></tr>
@@ -521,16 +583,19 @@
   <h3>B. Declaration of AI use</h3>
   <p>AI inside the product: two CNNs and a logistic regression trained by us (Section 3); no generative AI and
   no cloud AI service is used by the app. AI tools used to build the project: the AI coding assistant Claude
-  (Anthropic) helped to research the rules and datasets and to write the first version of much of the code,
-  tests and documentation. The team ran, tested and checked everything; all reported numbers come from our
-  own runs. The full declaration, including what each team member did, is in
+  (Anthropic) helped to research the rules and datasets and wrote the first version of much of the code,
+  tests and documentation. At a parent’s request it also ran the first full training on the team’s own
+  computer (1–2 December 2026) with the commands of <span class="mono">docs/DATA.md</span>. Every reported
+  number is written into this document by our code from those runs; the team checks them by running the
+  recipe again. The full declaration, including what each team member did, is in
   <span class="mono">AI_USE_DECLARATION.md</span>.</p>
 
   <h3>C. How to reproduce</h3>
+  <p>Install, run the whole pipeline on synthetic data (about a minute), run all tests; after the real
+  training of <span class="mono">docs/DATA.md</span>, the last line rebuilds this document:</p>
   <p class="mono" style="white-space:pre-line; background:var(--soft); padding:8px 10px; border-radius:6px">pip install -r requirements.txt
-bash scripts/demo_pipeline.sh                # whole pipeline on synthetic data, ~1 minute
-python -m pytest &amp;&amp; npm test &amp;&amp; npm run test:e2e   # all tests
-# real data and training: docs/DATA.md;  then:
+bash scripts/demo_pipeline.sh
+python -m pytest &amp;&amp; npm test &amp;&amp; npm run test:e2e
 python -m tynys.report --runs runs --out docs &amp;&amp; node scripts/build_docs.mjs</p>
 
   <h3>D. Licences</h3>

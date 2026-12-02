@@ -9,7 +9,7 @@ downloads the data from the original source with the steps below.
 
 | Dataset | What we use it for | People / sounds | Licence | Where |
 |---|---|---|---|---|
-| **Zambia (CIDRZ + Google Health AI)** | TB cough model, questions model (training + 5-fold cross-validation) | 1,828 adults with TB symptoms in 3 Lusaka clinics; audio for 664, recorded at the same time on a recorder and three phones (low, mid, high tier). Lab-confirmed labels (culture / Xpert). | Database: ODbL. Contents: (c) original authors | Kaggle: `googlehealthai/google-health-ai` |
+| **Zambia (CIDRZ + Google Health AI)** | TB cough model, questions model (training + 5-fold cross-validation) | 1,828 adults with TB symptoms in 3 Lusaka clinics, recorded at the same time on a recorder and three phones (low, mid, high tier). Lab-confirmed labels (culture / Xpert). Our download (1 Dec 2026): 1,485 recordings; 364 people have recordings and a lab result, 60 of them with TB (the dataset page speaks of audio for 664 people). | Database: ODbL. Contents: (c) original authors | Kaggle: `googlehealthai/google-health-ai` |
 | **TBscreen (Kenya)** | External test: other country, other microphones, other people | 149 people with TB + 46 with other lung disease (Nairobi), 3 microphones at once (Pixel phone, boundary mic, condenser mic). | See the dataset's README.md | `https://dataset.cs.washington.edu/shwetak/TBscreen_Dataset.zip` |
 | **ESC-50** | Cough detector (coughs vs 49 other sounds) | 2,000 five-second clips, 50 classes | CC BY-NC 3.0 | `https://github.com/karolpiczak/ESC-50` |
 | **Coswara** | Cough detector (coughs vs speech and breathing of the same people) | thousands of participants | CC BY 4.0 | `https://github.com/iiscleap/Coswara-Data` |
@@ -75,13 +75,27 @@ digit (floating-point order on CPU vs GPU).
 
 ### 3.2 TB data -> cough clips
 
-Zambia: download the metadata CSV and the audio folders of the 3 phones and
-the recorder into `data/raw/zambia`, then
+Zambia: the dataset is on Kaggle (84 GB). An adult accepts its terms on the
+dataset page, creates an API token on kaggle.com (Settings, API) and saves it
+with the command Kaggle shows there. `scripts/fetch_zambia.py` then downloads
+the metadata and the audio of the 3 phones and the recorder (82 GB; the chest
+X-ray images are skipped). It downloads file by file and checks each size, so
+it can be stopped and started again; it always leaves 10 GB of the disk free.
 
 ```bash
+pip install kaggle
+python scripts/fetch_zambia.py --list
+python scripts/fetch_zambia.py --get
 python -m tynys.adapters.zambia --root data/raw/zambia --out data/clips/zambia \
     --detector runs/detector/detector.pt
 ```
+
+The recordings were labelled by hand at the clinics, so some file names are
+irregular (`02-399-0705 (1).wav`, `.WAV`, a missing zero). The adapter reads
+the barcode out of each name (`barcode_from_filename`) and uses a recording
+only if that barcode has a lab result in the metadata. In our download 144 of
+the 1,485 recordings had none and 6 contained no cough; the remaining 1,335
+recordings belong to 364 people (one session per person and device: 1,294).
 
 Kenya: only the tables and the raw coughs are needed, about 2.5 GB of the
 395 GB archive.
@@ -95,7 +109,8 @@ python -m tynys.adapters.tbscreen --root data/raw/tbscreen --out data/clips/tbsc
 
 Each adapter also writes `clinical.csv` (the answers to the app's questions,
 one row per person) and `prepare_report.json` (how many recordings were used
-or skipped, and why).
+or skipped, and why). In TBscreen only the people who allowed it have raw
+audio, so the forced-cough test set has 40 people (35 with TB).
 
 ### 3.3 Main result: TB cough model, 5-fold cross-validation by person
 
@@ -103,16 +118,24 @@ or skipped, and why).
 python -m tynys.train_tb --data data/clips/zambia --out runs/tb_cv --final
 python -m tynys.clinical --sessions runs/tb_cv/oof_sessions.csv \
     --clinical data/clips/zambia/clinical.csv --out runs/fusion
+python -m tynys.clinical --sessions runs/tb_cv/oof_sessions.csv \
+    --clinical data/clips/zambia/clinical.csv --out runs/fusion_no_sign_rules --no-sign-rules
 ```
 
 All recordings of one person are always in the same fold, so the model is
 always tested on people it has never heard. `--final` then trains the model
 for the app on all the data. `tynys.clinical` compares three models on the
-same out-of-fold scores: cough only, questions only, cough + questions.
+same out-of-fold scores: cough only, questions only, cough + questions. Its
+weights follow sign rules from medicine (a symptom can only raise the risk, a
+higher BMI can only lower it; `SIGNS` in `tynys/clinical.py`). The third
+command fits the same models without these rules, only so that the
+documentation can show what the rules change; the app uses `runs/fusion`.
 
 ### 3.4 Robustness checks (the judges will ask about these)
 
-A phone the model has never seen: train on two phones, test on the third.
+A phone the model has never heard: train without one phone (on the other two
+phones and the recorder), test on that phone, still with people the model has
+never heard.
 
 ```bash
 python -m tynys.train_tb --data data/clips/zambia --holdout 'device=Phone A' --out runs/tb_xdev_phoneA
@@ -156,11 +179,31 @@ everything to `runs/demo/` (add `APP=app/models` to put the demo models into
 the app). Whenever the app runs a model trained on synthetic data it shows a
 yellow "demo" banner: such numbers say nothing about tuberculosis.
 
-The app in this repository currently contains a **real cough detector**
-(ESC-50 + Coswara, section 3.1) and a **demo TB model** (synthetic), until
-the Zambia training of section 3.3 has been run.
+The app in this repository contains the real models of section 3 (version
+0.3.0): the cough detector from section 3.1 and the TB cough model and
+question weights from section 3.3.
 
-## 5. References for the data
+## 5. How long the full recipe takes
+
+Measured on 1-2 December 2026 on a MacBook Air (Apple M2, 16 GB), with the
+data on an external USB drive and a home internet connection:
+
+| Step | Time |
+|---|---|
+| Detector data download (3.1) | about 25 min |
+| Detector clips and training (3.1) | about 3 min |
+| Zambia download (3.2, 82 GB) | about 2 h 20 min |
+| Zambia clips (3.2) | about 9 min |
+| TB model, 5-fold cross-validation and final model (3.3) | about 23 min |
+| Each unseen-phone run (3.4) | about 13 min |
+| Kenya download (3.2, 2.5 GB in 28,000 small files) | about 3 h |
+| Kenya clips and test (3.2, 3.4) | about 7 min |
+| Export, report, documentation, screenshots, tests (3.5) | about 2 min |
+
+A Mac on battery goes to sleep even while a script runs, and an external
+drive can then disconnect: keep the Mac on its charger with the lid open.
+
+## 6. References for the data
 
 * Google Health AI and CIDRZ. *Google + CIDRZ Health AI Evaluation Zambia* (dataset, Kaggle `googlehealthai/google-health-ai`).
 * Sharma M. et al. *TBscreen: A passive cough classifier for tuberculosis screening with a controlled dataset.* Science Advances, 2024. Code: Zenodo 10431329.

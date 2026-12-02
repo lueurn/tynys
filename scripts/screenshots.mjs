@@ -62,6 +62,12 @@ for (const lang of langs) {
   await page.click('label[for="q-fever-0"]');
   await page.click('label[for="q-night_sweats-0"]');
   await page.click('label[for="q-weight_loss-0"]');
+  // The Zambia model asks 12 questions. Answer the remaining ones too, because
+  // with fewer than 75 % answered the app falls back to the cough-only model.
+  for (const f of ["chest_pain", "short_breath", "prev_tb", "smoker"]) {
+    const no = page.locator(`label[for="q-${f}-1"]`);
+    if (await no.count()) await no.click();
+  }
   await shoot(page, lang, "3-questions");
 
   await page.click("#btn-q-next");
