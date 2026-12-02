@@ -33,14 +33,14 @@
 
   <div class="abstract">
     <h3>Abstract</h3>
-    <p id="abstract">Tuberculosis killed 1.23 million people in 2024, and many cases are found late because
+    <p id="abstract">Tuberculosis killed 1.23 million people in 2024; many cases are found late because
     village health posts have no X-ray or laboratory. Tynys is a phone app that helps a feldsher decide, in
     about a minute and without internet, who should travel for a confirmatory TB test. It records five
     coughs, rejects other sounds with a small neural network, scores each cough with a second network
     trained on open clinical data from Zambia, and combines this score with routine questions in a
-    transparent logistic regression that shows why it decided. Both networks run on the phone. On
-    <span data-r="tb_cv/per_participant/n_participants" data-f="int"></span> people never seen in training,
-    cough plus questions reached AUROC <span data-r="variants_per_participant/fusion/auroc" data-f="auc"></span>;
+    transparent logistic regression that explains itself. Both networks run on the phone. In
+    cross-validation by person (<span data-r="tb_cv/per_participant/n_participants" data-f="int"></span>
+    people), cough plus questions reached AUROC <span data-r="variants_per_participant/fusion/auroc" data-f="auc"></span>;
     at the app’s threshold one recording gave <span data-r="pooled_sessions/fusion/sensitivity" data-f="pct"></span>
     sensitivity but only <span data-r="pooled_sessions/fusion/specificity" data-f="pct"></span> specificity,
     below the WHO target of 70&nbsp;%.
@@ -108,7 +108,8 @@
 <section class="page">
   <h2><span class="num">2</span>The solution: what the health worker sees</h2>
   <p class="lead">Tynys is a web app (PWA). It opens from a link once, installs on the home screen and from
-  then on works with no connection. A screening has five steps:</p>
+  then on works with no connection. A screening has five steps (Figure 2; larger screenshots are in
+  Section 9):</p>
 
   <div class="shots">
     <div class="shot"><img src="../screenshots/en-2-consent.png" alt=""><div class="cap"><b><span class="step">1</span>Consent</b>what will happen; reminder to record in a ventilated room</div></div>
@@ -137,14 +138,14 @@
       forbids connections to any other site, so the code <i>cannot</i> send a recording away. Audio lives
       in memory only while the result is shown.</p>
       <p><b>Explains itself.</b> The result names the three answers or sounds that pushed the risk up or
-      down most, and shows where the patient sits on the risk scale.</p>
+      down most, and shows where the patient sits on the risk scale (Screenshot S5).</p>
     </div>
     <div>
       <p><b>Safe defaults.</b> The threshold is set for ≥ 90&nbsp;% sensitivity; a recording that is too
       loud or has fewer than 3 real coughs must be repeated; the result screen reminds the health worker to
       refer anyway if the cough has lasted over 2 weeks.</p>
-      <p><b>Three languages.</b> Kazakh, Russian and English, switchable at any time; large buttons for
-      gloved hands; no typing needed except age, weight and height.</p>
+      <p><b>Three languages.</b> Kazakh, Russian and English, switchable at any time (Screenshots S1, S3);
+      large buttons for gloved hands; no typing needed except age, weight and height.</p>
       <p><b>Useful for the health system.</b> A local log counts screenings and referrals (no audio, no
       names, no answers) and exports a CSV file for a pilot study.</p>
     </div>
@@ -171,8 +172,10 @@
       <p>The <b>cough detector</b>, a neural network, then rejects clips that are not coughs: speech,
       breathing, a door, a clap. Its threshold is chosen on separate validation sounds, heard both clean
       and in a simulated room, so that at most <span data-r="detector/false_accept_target" data-f="pct"></span>
-      of non-cough sounds pass (Section 5.2 explains why). Fewer than 3 accepted coughs means “record again”.</p>
-      <p>In Figure 4, event 1 (a breath before the first cough) is ignored; events 2–5 are real coughs and
+      of the non-cough validation sounds pass (on new test sounds it was
+      <span data-r="detector/false_accept_rate" data-f="pct"></span>, Section 5.2). Fewer than 3 accepted
+      coughs means “record again”.</p>
+      <p>In Figure 4, part of the app’s details screen, event 1 (a breath before the first cough) is ignored; events 2–5 are real coughs and
       go on to the TB model.</p>
     </div>
     <figure style="margin:0">
@@ -246,28 +249,23 @@
   <table>
     <tr><th style="width:20%">Dataset</th><th style="width:17%">Used for</th><th>Content</th><th style="width:14%">Licence</th></tr>
     <tr><td><b>Zambia</b> (CIDRZ + Google Health AI)</td><td>TB model, questions</td><td>1,828 adults with TB symptoms in 3 Lusaka clinics, recorded at once on a recorder and three phones (low, mid, high tier); culture / Xpert reference. Usable recordings with a lab result: <span data-r="tb_cv/per_participant/n_participants" data-f="int"></span> people, <span data-r="tb_cv/per_participant/n_tb" data-f="int"></span> with TB</td><td>ODbL</td></tr>
-    <tr><td><b>TBscreen</b> (Kenya)</td><td>external test only</td><td>149 people with TB and 46 with other lung disease in Nairobi; 3 microphones at once; raw forced coughs for <span data-r="external/per_participant/n_participants" data-f="int"></span> people who allowed it (<span data-r="external/per_participant/n_tb" data-f="int"></span> with TB). Only 2.5&nbsp;GB of a 395&nbsp;GB archive is needed: our downloader reads the zip’s table of contents and fetches just the raw coughs with HTTP range requests</td><td>see dataset</td></tr>
+    <tr><td><b>TBscreen</b> (Kenya)</td><td>external test only</td><td>149 people in Nairobi (103 with TB, 46 with other lung disease); 3 microphones at once; raw forced coughs for <span data-r="external/per_participant/n_participants" data-f="int"></span> people who allowed it (<span data-r="external/per_participant/n_tb" data-f="int"></span> with TB). Our downloader fetches just these 2.5&nbsp;GB of a 395&nbsp;GB archive with HTTP range requests</td><td>see dataset</td></tr>
     <tr><td><b>ESC-50</b></td><td>cough detector</td><td>coughs and 49 other everyday sound classes</td><td>CC BY-NC 3.0</td></tr>
     <tr><td><b>Coswara</b></td><td>cough detector</td><td>coughs, breathing, counting and vowels of the same people, recorded on their own phones</td><td>CC BY 4.0</td></tr>
   </table>
 
+  <div class="keep">
   <figure data-svg="figures/evaluation.svg"></figure>
   <figcaption><b>Figure 7.</b> Three tests of honesty. A: every person is scored by a model that never heard
   them. B: can the model work on a phone it has never heard? C: does it work in another country with other
   microphones?</figcaption>
-
-  <div class="keep">
-  <h3>What we report</h3>
-  <ul>
-    <li><b>AUROC</b>: the probability that a random person with TB gets a higher risk than a random person
-    without TB (0.5 = coin toss, 1 = perfect), with a <b>95&nbsp;% confidence interval</b> from 1,000
-    bootstrap resamples of the people.</li>
-    <li><b>Sensitivity and specificity</b> at the app’s threshold, compared with the WHO targets.</li>
-    <li><b>Impact per 100 people with cough</b>: how many are referred, how many tests are saved and how many
-    TB cases are found or missed, at a prevalence of 5, 10 and 20&nbsp;%.</li>
-    <li>Engineering checks: Python and phone give the same numbers; time and size on the device.</li>
-  </ul>
   </div>
+
+  <p><b>What we report.</b> <b>AUROC</b>, the probability that a random person with TB gets a higher risk
+  than a random person without TB (0.5 = coin toss, 1 = perfect), with a 95&nbsp;% confidence interval from
+  1,000 bootstrap resamples of the people; <b>sensitivity and specificity</b> at the app’s threshold against
+  the WHO targets; the <b>impact per 100 people</b> with cough (referred, tests saved, TB found or missed);
+  and engineering checks: Python and phone agree, time and size on the device.</p>
   <div class="box amber"><b>Data ethics.</b> We use the data under their licences and cite them. The CODA TB
   DREAM data are not available to minors, so we do not use them; an adult supervisor may submit our ready
   container (<span class="mono">docker/coda</span>) to the challenge’s benchmark, which runs it on hidden
@@ -290,6 +288,7 @@
   </table>
   </div>
 
+  <div class="keep">
   <h3>5.2 Cough detector (measured on held-out open data)</h3>
   <div data-show-if="detector">
     <div class="side">
@@ -311,6 +310,7 @@
         <figcaption><b>Figure 8.</b> Non-cough sounds let through, by type (held-out test clips).</figcaption>
       </figure>
     </div>
+  </div>
   </div>
   <p data-hide-if="detector"><span class="pending">PENDING</span> Cough detector not trained yet.</p>
 
@@ -415,7 +415,7 @@
 </section>
 
 <!-- ======================================================= 5.4 + 5.5 + 6 + 7 -->
-<section class="page">
+<section class="flow">
   <div class="keep" data-show-if="weights/without_sign_rules">
   <h3>5.4 A model that learned something medically wrong, and the fix</h3>
   <p>The first fit of the question weights learned that coughing up blood <i>lowers</i> the risk of TB. In
@@ -426,22 +426,13 @@
   worker “coughing up blood: yes — lowered the risk”. Previous TB and chest pain had the same problem. We
   therefore fixed the allowed direction of every answer from medical knowledge (WHO and national symptom
   lists), not from these data, and fitted the weights again within these limits (+: may only raise the risk,
-  −: may only lower it). Weights are per standard deviation of the answer.</p>
+  −: may only lower it). Weights are per standard deviation of the answer; all 13 are in Appendix E.</p>
   <table class="compact">
     <tr><th style="width:24%">Answer</th><th class="num">People “yes”</th><th class="num">TB if yes</th><th class="num">TB if no</th><th class="num">p</th><th class="num">Rule</th><th class="num">Weight, data only</th><th class="num">Weight with rule</th></tr>
     <tr><td>Coughing up blood</td><td class="num"><span data-r="questions_vs_tb/haemoptysis/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/haemoptysis/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/haemoptysis/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/haemoptysis/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/haemoptysis" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/haemoptysis" data-f="w"></span></b></td></tr>
-    <tr><td>Fever</td><td class="num"><span data-r="questions_vs_tb/fever/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/fever/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/fever/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/fever/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/fever" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/fever" data-f="w"></span></b></td></tr>
-    <tr><td>Night sweats</td><td class="num"><span data-r="questions_vs_tb/night_sweats/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/night_sweats" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/night_sweats" data-f="w"></span></b></td></tr>
-    <tr><td>Weight loss</td><td class="num"><span data-r="questions_vs_tb/weight_loss/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/weight_loss/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/weight_loss/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/weight_loss/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/weight_loss" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/weight_loss" data-f="w"></span></b></td></tr>
     <tr><td>Chest pain</td><td class="num"><span data-r="questions_vs_tb/chest_pain/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/chest_pain/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/chest_pain/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/chest_pain/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/chest_pain" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/chest_pain" data-f="w"></span></b></td></tr>
-    <tr><td>Short of breath</td><td class="num"><span data-r="questions_vs_tb/short_breath/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/short_breath/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/short_breath/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/short_breath/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/short_breath" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/short_breath" data-f="w"></span></b></td></tr>
     <tr><td>Had TB before</td><td class="num"><span data-r="questions_vs_tb/prev_tb/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/prev_tb/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/prev_tb/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/prev_tb/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/prev_tb" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/prev_tb" data-f="w"></span></b></td></tr>
-    <tr><td>Smokes</td><td class="num"><span data-r="questions_vs_tb/smoker/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/smoker/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/smoker/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/smoker/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/smoker" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/smoker" data-f="w"></span></b></td></tr>
-    <tr><td>Male</td><td class="num"><span data-r="questions_vs_tb/sex_male/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/sex_male/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/sex_male/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/sex_male/fisher_p" data-f="p"></span></td><td class="num">free</td><td class="num"><span data-r="weights/without_sign_rules/sex_male" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/sex_male" data-f="w"></span></b></td></tr>
-    <tr><td>Age (years)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">free</td><td class="num"><span data-r="weights/without_sign_rules/age" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/age" data-f="w"></span></b></td></tr>
-    <tr><td>Body-mass index</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">−</td><td class="num"><span data-r="weights/without_sign_rules/bmi" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/bmi" data-f="w"></span></b></td></tr>
-    <tr><td>Weeks of cough</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/cough_weeks" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/cough_weeks" data-f="w"></span></b></td></tr>
-    <tr><td>Cough score (TB model)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/audio_score" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/audio_score" data-f="w"></span></b></td></tr>
+    <tr><td>Night sweats</td><td class="num"><span data-r="questions_vs_tb/night_sweats/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/night_sweats" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/night_sweats" data-f="w"></span></b></td></tr>
   </table>
   <p>Cross-validated, cough + questions reached AUROC
   <span data-r="variants_per_participant/fusion/auroc" data-f="auc"></span> with the rules and
@@ -512,7 +503,8 @@
 
 <!-- ======================================================= 8 CONCLUSION -->
 <section class="page">
-  <h2><span class="num">8</span>Conclusion and next steps</h2>
+  <div class="keep">
+  <h2 style="margin-top:16px"><span class="num">8</span>Conclusion and next steps</h2>
   <p class="lead">Tynys shows that a complete, explainable TB triage pipeline can run on an ordinary phone
   with no internet: from the raw microphone signal to a decision with reasons, in under a second of
   computation.</p>
@@ -543,6 +535,7 @@
       </ul>
     </div>
   </div>
+  </div>
 
   <h3>Next steps</h3>
   <table class="compact">
@@ -557,6 +550,21 @@
   <div class="box teal" style="margin-top:14px"><b>In one sentence:</b> Tynys gives a village health worker a
   fast, private and explainable second opinion on who needs a TB test, and tells the truth about how good that
   opinion is.</div>
+</section>
+
+<!-- ======================================================= 9 SCREENSHOTS -->
+<section class="page">
+  <h2><span class="num">9</span>Screenshots</h2>
+  <p class="lead">The main flow on a phone, from the home screen to the result, with the trained models
+  (version 0.3) and an invented patient. Every screen exists in Kazakh, Russian and English.</p>
+  <div class="gallery">
+    <figure><img src="../screenshots/ru-1-home.png" alt="Home screen in Russian"><figcaption><b>S1 · Home</b> (Russian): new patient, sample recording, audio file, log</figcaption></figure>
+    <figure><img src="../screenshots/en-2-consent.png" alt="Consent screen"><figcaption><b>S2 · Consent</b>: what will happen, infection-control reminder</figcaption></figure>
+    <figure><img src="../screenshots/kk-3-questions.png" alt="Questions in Kazakh"><figcaption><b>S3 · Questions</b> (Kazakh): one tap per answer, “don’t know” allowed</figcaption></figure>
+    <figure><img src="../screenshots/en-4-recording.png" alt="Recording screen"><figcaption><b>S4 · Recording</b>: counts the coughs and stops by itself</figcaption></figure>
+    <figure><img src="../screenshots/en-5-result.png" alt="Result screen"><figcaption><b>S5 · Result</b>: refer or not, risk scale, three main reasons</figcaption></figure>
+    <figure><img src="../screenshots/en-7-about.png" alt="About screen"><figcaption><b>S6 · About</b>: which models, trained on what, how accurate</figcaption></figure>
+  </div>
 </section>
 
 <!-- ======================================================= APPENDICES -->
@@ -602,6 +610,26 @@ python -m tynys.report --runs runs --out docs &amp;&amp; node scripts/build_docs
   <p>Code and documentation: MIT. ONNX Runtime Web: MIT (Microsoft). Inter font: SIL Open Font License 1.1.
   Datasets keep their own licences (ODbL, CC BY 4.0, CC BY-NC 3.0) and are not redistributed. Trained model
   weights are for non-commercial research use.</p>
+
+  <div class="keep">
+  <h3>E. All question weights, with and without the sign rules (Section 5.4)</h3>
+  <table class="compact">
+    <tr><th style="width:24%">Answer</th><th class="num">People “yes”</th><th class="num">TB if yes</th><th class="num">TB if no</th><th class="num">p</th><th class="num">Rule</th><th class="num">Weight, data only</th><th class="num">Weight with rule</th></tr>
+    <tr><td>Coughing up blood</td><td class="num"><span data-r="questions_vs_tb/haemoptysis/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/haemoptysis/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/haemoptysis/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/haemoptysis/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/haemoptysis" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/haemoptysis" data-f="w"></span></b></td></tr>
+    <tr><td>Fever</td><td class="num"><span data-r="questions_vs_tb/fever/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/fever/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/fever/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/fever/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/fever" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/fever" data-f="w"></span></b></td></tr>
+    <tr><td>Night sweats</td><td class="num"><span data-r="questions_vs_tb/night_sweats/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/night_sweats/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/night_sweats" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/night_sweats" data-f="w"></span></b></td></tr>
+    <tr><td>Weight loss</td><td class="num"><span data-r="questions_vs_tb/weight_loss/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/weight_loss/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/weight_loss/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/weight_loss/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/weight_loss" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/weight_loss" data-f="w"></span></b></td></tr>
+    <tr><td>Chest pain</td><td class="num"><span data-r="questions_vs_tb/chest_pain/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/chest_pain/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/chest_pain/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/chest_pain/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/chest_pain" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/chest_pain" data-f="w"></span></b></td></tr>
+    <tr><td>Short of breath</td><td class="num"><span data-r="questions_vs_tb/short_breath/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/short_breath/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/short_breath/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/short_breath/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/short_breath" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/short_breath" data-f="w"></span></b></td></tr>
+    <tr><td>Had TB before</td><td class="num"><span data-r="questions_vs_tb/prev_tb/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/prev_tb/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/prev_tb/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/prev_tb/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/prev_tb" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/prev_tb" data-f="w"></span></b></td></tr>
+    <tr><td>Smokes</td><td class="num"><span data-r="questions_vs_tb/smoker/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/smoker/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/smoker/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/smoker/fisher_p" data-f="p"></span></td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/smoker" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/smoker" data-f="w"></span></b></td></tr>
+    <tr><td>Male</td><td class="num"><span data-r="questions_vs_tb/sex_male/n_yes" data-f="int"></span></td><td class="num"><span data-r="questions_vs_tb/sex_male/tb_rate_yes" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/sex_male/tb_rate_no" data-f="pct"></span></td><td class="num"><span data-r="questions_vs_tb/sex_male/fisher_p" data-f="p"></span></td><td class="num">free</td><td class="num"><span data-r="weights/without_sign_rules/sex_male" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/sex_male" data-f="w"></span></b></td></tr>
+    <tr><td>Age (years)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">free</td><td class="num"><span data-r="weights/without_sign_rules/age" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/age" data-f="w"></span></b></td></tr>
+    <tr><td>Body-mass index</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">−</td><td class="num"><span data-r="weights/without_sign_rules/bmi" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/bmi" data-f="w"></span></b></td></tr>
+    <tr><td>Weeks of cough</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/cough_weeks" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/cough_weeks" data-f="w"></span></b></td></tr>
+    <tr><td>Cough score (TB model)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">+</td><td class="num"><span data-r="weights/without_sign_rules/audio_score" data-f="w"></span></td><td class="num"><b><span data-r="weights/with_sign_rules/audio_score" data-f="w"></span></b></td></tr>
+  </table>
+  </div>
 </section>
 
 </body>
