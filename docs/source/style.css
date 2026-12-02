@@ -99,6 +99,7 @@ table.compact td, table.compact th { padding-top: 3px; padding-bottom: 3px; }
 .abstract h3 { margin-top: 0; }
 .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 9pt; margin-top: auto; border-top: 1px solid var(--line); padding-top: 8px; }
 .meta div span { color: var(--muted); display: inline-block; min-width: 76px; }
+.meta > div { display: grid; grid-template-columns: 76px 1fr; align-items: baseline; }   /* a long value wraps under itself, not under its label */
 .notice { font-size: 8.4pt; color: var(--muted); margin-top: 8px; }
 
 /* references */
